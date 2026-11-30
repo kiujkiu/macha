@@ -1,5 +1,5 @@
 """V1.2 底座一级连接件组合图 (用户 11-18「锁到底面的件 + 底面 3D 组合图, 只跟底面一次连接的」)。
-底座 = 打印底盘 4.5 + 玻纤板 FR4 3 (板顶 Z0); 只放直接坐/锁在底座上的件 + 从盘底往上的螺丝和它们的螺母 / 铜螺母。
+底座 = 打印底盘 5.5 + 玻纤板 FR4 2 (11-25 起; 老位置版 4.5 + 3) (板顶 Z0); 只放直接坐/锁在底座上的件 + 从盘底往上的螺丝和它们的螺母 / 铜螺母。
 定子盘 / 安装法兰 (坐在线圈环上, 第二层) 不放 (用户 11-18「定子盘不要」)。
     cd v1.2/scripts && ../../.venv/bin/python base_stack_asm_v1_2.py
 输出: ../assembly_v1_2_底座一级件_组合图.{pdf,png} + ../assembly_v1_2_底座一级件.3mf
@@ -19,7 +19,7 @@ font_manager.fontManager.addfont('/mnt/c/Windows/Fonts/simhei.ttf'); plt.rcParam
 
 # ---- 件 (名称, 形体, 颜色, 层: 'P' 打印底盘 / 'G' 玻纤板 / 'U' 上面的件 / 'S' 盘底螺丝 / 'N' 螺母铜螺母) ----
 BOARD = B.board
-PARTS = [('打印底盘 base_disc_v1_2_gf Φ220×4.5', B.disc_print, '#8A8F98', 'P'),
+PARTS = [(f'打印底盘 base_disc_v1_2_gf Φ220×{B.PRINT_T:g}', B.disc_print, '#8A8F98', 'P'),
          ('玻纤板 base_fr4_v1_2 Φ220×3', B.fr4, '#C8D86A', 'G'),
          ('电机 Φ55×21.5 (占位)', B.motor, '#333333', 'U'),
          ('线圈环 coil_ring_v1_2', B.ring, '#E0A030', 'U'),
@@ -75,7 +75,7 @@ EXPLODE = {'P': -60.0, 'G': -30.0, 'S': -95.0, 'N': 0.0, 'U': 0.0}
 def shifted(P, L): return P + np.array([0, 0, EXPLODE[L]]) if len(P) else P
 
 fig = plt.figure(figsize=(16.54, 11.69))
-fig.suptitle('POV3D V1.2 — 底座 (打印底盘 4.5 + 玻纤板 3) 与一级连接件 组合图', fontsize=15, y=0.975)
+fig.suptitle(f'POV3D V1.2 — 底座 (打印底盘 {B.PRINT_T:g} + 玻纤板 {B.FR4_T:g}) 与一级连接件 组合图', fontsize=15, y=0.975)
 axA = fig.add_axes([0.01, 0.40, 0.42, 0.55]); axE = fig.add_axes([0.42, 0.30, 0.36, 0.66]); axT = fig.add_axes([0.01, 0.02, 0.36, 0.40])
 AZ, EL = -60.0, 28.0
 render(axA, [(P, c) for _, P, c, _ in MESH], AZ, EL); axA.set_title('装配 (轴测)', fontsize=11)

@@ -25,7 +25,8 @@ with _cl.redirect_stdout(_io.StringIO()):
 MW_SEAT, MW_CLAMP = MW.mr30_seat(), MW.wire_clamp()   # 11-16 晚: 底盘 MR30 座 + 电机线束线夹 (装配坐标; 打印件 STL/STEP 由 motor_wire_v1_2.py 写 models/)
 P_ += [('MR30 座 mr30_seat_v1_2',MW_SEAT,'#F1C232',0.03),('电机线束线夹 motor_wire_clamp_v1_2',MW_CLAMP,'#E69138',0.03)]
 ROT=[('灯板支撑 +x led_post_a_v1_2',LS.post_a,'#F1C232',0.03),('灯板支撑 −x led_post_b_v1_2',LS.post_b,'#E69138',0.03),
-     ('灯板夹条 led_bar_v1_2',LS.bar_s,'#8E7CC3',0.03),('灯板顶部件 led_top_v1_2',LS.top,'#6FA8DC',0.03),('顶部配平梳齿 led_comb_v1_2',LS.comb_s,'#3D85C6',0.03),
+     ('灯板夹条 led_bar_v1_2',LS.bar_s,'#8E7CC3',0.03),*([(n,__import__('top_conn_v1_2').get(c),col,0.03) for n,c,col,_k in __import__('top_conn_v1_2').PARTS] if GT_ACR else [('灯板顶部件 led_top_v1_2',LS.top,'#6FA8DC',0.03),('顶部配平梳齿 led_comb_v1_2',LS.comb_s,'#3D85C6',0.03)]),   # 11-27 屏幕顶 = 顶部连接
+     
      ('转子罩 A rotor_shroud_a_v1_2',RS.shr_a,'#6FA8DC',0.05),('转子罩 B rotor_shroud_b_v1_2 (与 A 不同件)',RS.shr_b,'#93C47D',0.05),
      ('转子罩顶盖 +y rotor_lid_v1_2',RS.lid_a,'#CFE2F3',0.05),('转子罩顶盖 −y rotor_lid_b_v1_2',RS.lid_b,'#A4C2F4',0.05),
      ('无线模块托盘 wireless_holder_v1_2',WH.H,'#F1C232',0.03)]
@@ -82,7 +83,7 @@ for f in [OUT / '零件' / 'rim_ring_v1_2_D175.step', OUT / '打印STL' / 'rim_r
 for _dd in ('led_mid_t_v1_2', 'rim_ring_v1_2_D175'):
     if (V12 / 'models' / _dd).exists(): shutil.rmtree(V12 / 'models' / _dd); print(f'删除 models/{_dd}/')
 # 11-27 用户「照这样并吧」: 原 定子盘/ 转子盘/ 转子盘B/ 成品文件夹并进 分组/ (零件由 group_asm_v1_2 同步), 这里只拷转子装配 STEP
-if ROTOR_B and (V12 / 'models' / 'rim_ring_v1_2b' / 'rotor_b_asm.step').exists():
+if False and ROTOR_B and (V12 / 'models' / 'rim_ring_v1_2b' / 'rotor_b_asm.step').exists():   # 11-30 停用: 源是旧转子装配 (不跟盖子更新), 改由 group_asm --step 出 转子盘组.step
     _gd = V12 / '分组' / '2_转子盘组'; _gd.mkdir(parents=True, exist_ok=True)
     shutil.copy2(V12 / 'models' / 'rim_ring_v1_2b' / 'rotor_b_asm.step', _gd / 'rotor_b_asm.step')
     print('rotor_b_asm.step → 分组/2_转子盘组/')

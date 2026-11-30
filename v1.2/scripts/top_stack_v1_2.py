@@ -22,15 +22,17 @@ from OCP.gp import gp_Pnt, gp_Dir, gp_Ax3, gp_Pnt2d, gp_Dir2d
 from OCP.STEPControl import STEPControl_Writer, STEPControl_AsIs
 cyl, gbox, cut, fuse, clean, xf, rotz, vol, revol = B.cyl, B.gbox, B.cut, B.fuse, B.clean, B.xf, B.rotz, B.vol, B.revol
 OUT = B.V12 / '顶部连接'; (OUT / '零件').mkdir(parents=True, exist_ok=True)
-IF = dict(z_led=L.Z1, ecc=L.ECC, gap=4.6, z_glass0=B.GD_Z0, z_glass1=B.GD_Z1, hole_d=B.GD_ID, glass_t=B.GD_T, ac_bore=B.AC_BORE, ac_sh=B.AC_SHOULDER, mr0=B.MR_Z0, mr1=B.MR_Z1, post_top=B.AC_POST_TOP)   # 11-27 亚克力 (GT_ACR=1)
-DY = (2 * L.GAP_HALF - IF['gap']) / 2            # 本设计区两屏间隙 4.6 (主模型 5.0), 中面不动
-P = dict(bar_t=5.0, bar_hx=83.0, bar_hy=4.5, rib_t=4.6, rib_h=3.0, rib_hx=81.5, hole=3.4, slot=0.3, nut_x=L.SO_X, nut_af=L.SO_AF, nut_l=L.SO_L,
+IF = dict(z_led=L.Z1, ecc=L.ECC, gap=2 * L.GAP_HALF, z_glass0=B.GD_Z0, z_glass1=B.GD_Z1, hole_d=B.GD_ID, glass_t=B.GD_T, ac_bore=B.AC_BORE, ac_sh=B.AC_SHOULDER, mr0=B.MR_Z0, mr1=B.MR_Z1, post_top=B.AC_POST_TOP)   # 11-27 亚克力 (GT_ACR=1)
+DY = (2 * L.GAP_HALF - IF['gap']) / 2            # 11-28 用户「顶部连接按5走」: 间隙跟主模型 (5.0, 铜柱), DY = 0; 原本设计区 4.6
+P = dict(bar_t=5.0, bar_hx=83.0, bar_hy=4.5, rib_t=None, rib_h=3.0, rib_hx=81.5, hole=3.4, slot=0.3, nut_x=L.SO_X, nut_af=L.SO_AF, nut_l=L.SO_L,
          scr_l=20.0, head_d=7.0, head_h=1.5, cb_d=7.0, cb_h=2.0,                                # 长条 3 根 M3×20 超薄头; 中间沉孔 Φ7×2
          fx=21.0, pad_w=12.0, disc_d=18.0, fn_d=8.0, fn_h=3.7, fn_fl=7.6, fn_af=5.5,            # 蓝件锁点 ±21 / 圆端条宽 / 中央圆 / 法兰螺母沉孔
          pl_t=6.0, web=2.0, post_fn_h=10.07, bore=5.2, boss_d=17.0, sleeve=10.0, hfn_d=11.0,                   # 蓝件: 底板 / 隔板 / 螺柱螺母沉孔深 / 外套内径 / 外径 / 套长
          post_d=5.0, post_l=None, post_m=6.0, over=0.5, brg=(5.0, 10.0, 3.0), top_scr=8.0,       # 螺柱 (长度由 Z 算) / 伸出轴承 / MR105ZZ / 顶螺丝 M3×8
          fix_l=16.0, comb_t=4.0, comb_hole=17.2, comb_ring=25.0, comb_beam_y=4.0, comb_teeth=[16.0, 26.0, 36.0, 46.0], tooth_w=6.0, tooth_y=15.0, slots_y=[6.5, 12.0],
-         )   # 11-27 亚克力方案: 删堵头/旋母/螺纹参数 (fl_*/body_d/seat_d/lip_d/th_*/nut_*), 旧版见 git b66ff23
+         )
+P['rib_t'] = IF['gap']   # 长条底中肋 = 两屏间隙 (11-28 4.6 → 5)
+# 11-27 亚克力方案: 删堵头/旋母/螺纹参数 (fl_*/body_d/seat_d/lip_d/th_*/nut_*), 旧版见 git b66ff23
 WIN = dict(top=(L.Z0 + 166 + 27.97375, L.Z0 + 166 + 37.97375), mid=L.SO_WIN_MID_Z, bot=L.SO_WIN_Z)
 # 11-26 用户「轴承位置太深了，我放不进去」: 695 顶面 = 堵头顶面 (原低 6.07) ⇒ 螺柱整体抬 6.07, 蓝件底螺母沉孔由 4 加深 (螺母仍贴隔板)
 z1, ecc = IF['z_led'], IF['ecc']; g0, g1 = IF['z_glass0'], IF['z_glass1']; zc = z1 + P['bar_t']; zp = zc + P['pl_t']
@@ -106,6 +108,12 @@ def stl(s, f, flip, z):
         for t in T:
             q = V[t]; n = np.cross(q[1] - q[0], q[2] - q[0]); n = n / (np.linalg.norm(n) + 1e-12); fh.write(struct.pack('<12fH', *n, *q.ravel(), 0))
 for n, k_, s, c in PARTS + [('参考 亚克力 (中心 ±30)', 'ref_acrylic', BRepAlgoAPI_Common(B.acrylic, gbox(-30, -30, g0 - 1, 30, 30, g1 + 1)).Shape(), ''), ('参考 顶盖', 'ref_top_cap', B.top_cap, '')]: w = STEPControl_Writer(); w.Transfer(s, STEPControl_AsIs); w.Write(str(OUT / '零件' / f'{k_}.step'))
+# 11-27 用户「螺丝也加进整机」: 紧固件逐颗写 STEP (装配坐标) + 名单, fasteners_v1_2 / 整机读
+(OUT / '零件' / '紧固件').mkdir(exist_ok=True)
+for _f in (OUT / '零件' / '紧固件').glob('*.step'): _f.unlink()
+_FL = [(n, s_, 'scr') for n, s_ in SCR] + [(n, s_, 'nut') for n, s_ in FN]
+for i, (n, s_, _) in enumerate(_FL): w = STEPControl_Writer(); w.Transfer(s_, STEPControl_AsIs); w.Write(str(OUT / '零件' / '紧固件' / f'{i:02d}.step'))
+(OUT / '零件' / '紧固件' / '名单.json').write_text(json.dumps([dict(i=i, name=n, kind=k) for i, (n, _, k) in enumerate(_FL)], ensure_ascii=False, indent=1), encoding='utf-8')
 stl(bar, 'led_top_bar_print.stl', True, 0); stl(hold, 'post_holder_print.stl', False, 0); stl(comb_s, 'led_comb_print.stl', False, 0)
 write3mf(str(OUT / '顶部连接.3mf'), [(n, s, c, 0.03) for n, _, s, c in PARTS] + [(n, s, '#C0C0C0', 0.03) for n, s in SCR] + [(n, s, '#E69138', 0.03) for n, s in FN] + [(n, s, '#B8860B', 0.03) for n, s in NS] + [(n, s, c, 0.08) for n, s, c in REF[:5]])
 D = dict(zc=zc, zp=zp, zs=zs, zb=zb, pt=pt, bz0=bz0, bz1=bz1, ac0=g0, ac1=g1, zt=zt, led_t=1.6)

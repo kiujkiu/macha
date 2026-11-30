@@ -244,6 +244,24 @@ SPECS.append(dict(
            f"螺母处只夹 {F(B.IR_CL_PAD_T)}, 法兰螺母 Z{F(B.FL_Z0 - B.IR_CL_PAD_T - 3.7)}–{F(B.FL_Z0 - B.IR_CL_PAD_T)}, M3×{F(B.IR_CL_SCREW_L)} 吃 3.2"],
 ))
 
+# ---------------- ir_clamp_b_v1_2 (11-24 用户「sup_b做一个3mm厚度的，给定子是不是可以直接用」; 11-27 用户「发射用的这个」) ----------------
+if B.ROTOR_B:
+    import ir_clamp_b_v1_2 as ICB
+    _bz0, _bz1 = ICB.INFO['z']
+    SPECS.append(dict(
+        code="ir_clamp_b_v1_2", shape=ICB.ir_clamp_b, short="光电发射板压片 B (定子用)", qty="1", date="2026-11-27",
+        title=f"光电发射板压片 B: 屏幕支撑件 B 贴盘面切 {F(ICB.T)} 厚翻面, 锁定子盘底 @{F(B.IR_ANG)}°",
+        subtitle=f"Z{F(_bz0)}–{F(_bz1)} (顶面贴定子盘底); 板槽 / 电阻让位坑 / 4 定位销 Φ{F(ICB.RB.RX_PIN_D)} / 长圆穿线槽同 sup_b; 发射板 r5 10×10 通用板",
+        orient="底面 (螺母沉孔面) 朝床, 装配姿态打印 (顶面有定位销, 不能朝床)",
+        phi=[],
+        sec=dict(ang=B.IR_ANG, zd=[(_bz0, _bz1)]),
+        holes=[dict(tag="A", pts=B.IR_CL_HOLES, spec=f"Φ3.4 通 + 底面 Φ{F(B.IR_CL_NUT_CB_D)} 法兰螺母沉孔 深 {F(ICB.CB_DEPTH)}",
+                    where=ring_txt(B.IR_CL_HOLES) + f"  M3×{F(B.IR_CL_SCREW_L)} (定子盘外圈 B 孔)")],
+        notes=[f"取代 ir_clamp_v1_2 弧条压片 (旧件不用); 体积 {F(ICB.INFO['v'])} mm3",
+               "转子罩锁 S 窝切 3 后成通孔, 已补实; 螺丝处底面沉孔留 1.5",
+               f"装 {F(B.IR_ANG)}° 位: 247.5° 螺母下方是电机线夹 (顶 Z6.0), 离 0.8"],
+    ))
+
 # ---------------- 玻璃罩下罩三件 ----------------
 sup = B.OUT_SCREWS
 gl_notes = [f"玻璃 OD{F(B.GL_OD)}×{F(B.GL_T)} H{F(B.GL_H)} 坐 Z{F(B.Z_G)} (内卡顶 Z{F(B.Z_VIEW0)} = LED 下沿 Z{F(B.Z_LED0)} − {F(B.VIEW_MARGIN)}), 单边间隙 {F(B.GL_CLR)}",
@@ -901,8 +919,8 @@ if any("_v1_2b" in a for a in sys.argv[1:]) or (B.ROTOR_B and len(sys.argv) == 1
             return dict(
                 code=f"rotor_shroud_lid_{k}_v1_2b", shape=sh, stl_asm=True, date="2026-11-27", qty="1", material="PETG (建议) / PLA",
                 short=f"转子罩 {side} 顶盖 (转子盘B)",
-                title=f"转子盘B 转子罩 {side} 顶盖: 外圆 R{F(RSB.R1)} 厚 {F(RSB.LID_T)} (Z{F(RSB.LID_Z0)}–{F(RSB.Z1)}), 底面 3 个定位圆凸台 Φ{F(RSB.LS_BOSS_D)}×{F(RSB.LS_BOSS_H)}",
-                subtitle=f"盖在侧环 rotor_shroud_b_{'a' if RSB.RING_ONE else k}_v1_2b 的罩壁顶 + 配重唇上; 3×M3×{F(RSB.LS_L)} 超薄头从上往下, 头沉盖面",
+                title=f"转子盘B 转子罩 {side} 顶盖: 外圆 R{F(RSB.R1)} 厚 {F(RSB.LID_T)} (Z{F(RSB.LID_Z0)}–{F(RSB.Z1)}), 底面 {len(RSB.LS_ANG[k])} 个定位圆凸台 Φ{F(RSB.LS_BOSS_D)}×{F(RSB.LS_BOSS_H)}",
+                subtitle=f"盖在侧环 rotor_shroud_b_{'a' if RSB.RING_ONE else k}_v1_2b 的罩壁顶 + 配重唇上; {len(RSB.LS_ANG[k])}×M3×{F(RSB.LS_L)} 超薄头从上往下, 头沉盖面",
                 orient=f"翻面: 顶面 (Z{F(RSB.Z1)}) 贴床, 凸台朝上, 免支撑",
                 sec=dict(ang=RSB.LS_ANG[k][1], r0=60.0, auto_dims=False,
                          zd=[(_zb, RSB.LID_Z0), (RSB.LID_Z0, RSB.Z1), (_zb, RSB.LS_BEAR), (RSB.LS_BEAR, RSB.Z1)], rd=[]),
@@ -914,9 +932,10 @@ if any("_v1_2b" in a for a in sys.argv[1:]) or (B.ROTOR_B and len(sys.argv) == 1
                           dict(tag="W", pts=wp, spec=f"配重孔 Φ{F(RSB.W_CB_D_B)} 通", where=f"r{F(RSB.W_R_B)} ×{len(wp)}")] if RSB.LID_HOLES else [])],
                 notes=[f"定位: 凸台 Φ{F(RSB.LS_BOSS_D)} 落进环上 Φ{F(RSB.LS_SEAT_D)} 窝 (单边 {F(round((RSB.LS_SEAT_D - RSB.LS_BOSS_D) / 2, 2))}, 底隙 {F(round(RSB.LS_SEAT_H - RSB.LS_BOSS_H, 2))})",
                        f"桥板让位通槽: x{F(-RSB.RS.BR_SLOT_HX)}…{F(RSB.RS.BR_SLOT_HX)}, 通到 y{F(round(RSB.BR_POCKET[k][1], 3))}, 全通",
-                       f"内边离灯板 ≥0.3; 拆盖: 松 3 颗螺丝 → 抬 5 → 往{'+y' if sy > 0 else '−y'} 平移取出, 不碰灯板/桥板/FPC (先取下玻璃管)",
+                       f"内边离灯板 ≥0.3; 拆盖: 松 {len(RSB.LS_ANG[k])} 颗螺丝 → 抬 5 → 往{'+y' if sy > 0 else '−y'} 平移取出, 不碰灯板/桥板/FPC (先取下玻璃管)",
                        ("不拆盖也能: 从起子孔拆整半罩 / 从配重孔加减配重; 动平衡装着盖做" if RSB.LID_HOLES else "11-26 顶盖只留 3 颗盖螺丝 + 桥板槽 (配重孔/起子孔取消): 调配重、拆罩锁都先拆盖, 动平衡最后装盖复测"),
-                       *(["11-27 用户「盖子和罩子不嵌合也行」: 外裙取消, 盖底平, 平放在环顶 (靠 3 个凸台定位)"] if not RSB.LID_SKIRT else []),
+                       *([f"11-27 用户「盖子内部加凸台卡住外边, 长一点」: 盖底止口 厚 {F(RSB.SPG_T)} 下伸 {F(RSB.SPG_H)}, 外面离罩壁内面 {F(RSB.SPG_CLR)}; 配重唇/天线/盖螺丝凸块处断开"] if RSB.LID_SPIGOT else []),
+                       *(["11-27 用户「盖子和罩子不嵌合也行」: 外裙取消, 盖底平, 平放在环顶 (靠凸台定位)"] if not RSB.LID_SKIRT else []),
                        *([f"11-27 用户「盖住这个pcb, 两个半圆的感觉」: 桥板槽不再通透, 槽上留顶皮 {F(RSB.BR_ROOF_T)} (Z{F(RSB.BR_ROOF_Z0)}–{F(RSB.Z1)}), 桥板顶 Z{F(RSB.BR_TOP)} 离顶皮 {F(round(RSB.BR_ROOF_Z0 - RSB.BR_TOP, 2))}; 倒放打印顶皮贴床"] if getattr(RSB, "LID_BR_ROOF", False) else []),
                        *([f"11-26 外裙: R{F(RSB.R1 - RSB.SK_T)}–{F(RSB.R1)} 下垂 {F(RSB.SK_H - RSB.SK_CLR)} (Z{F(round(RSB.LID_Z0 - RSB.SK_H + RSB.SK_CLR, 2))}–{F(RSB.LID_Z0)}), 罩住侧环顶外半台阶 (径向单边 {F(RSB.SK_CLR)}, 裙底隙 {F(RSB.SK_CLR)}), 箍住两半侧环"] if RSB.LID_SKIRT else [])])
         SPECS += [_lid_spec("a"), _lid_spec("b")]

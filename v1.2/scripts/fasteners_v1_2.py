@@ -197,6 +197,11 @@ for i, (x, y) in enumerate([] if B.GT_ACR else B.GC_PTS):   # 11-27 亚克力顶
 
 if B.GT_ACR:   # 11-27 亚克力中心: M3x8 超薄头 (Φ7×1.5) 压螺柱端面, 头在 MR105 上方 0.5 随轴转, 盖子顶板下 0.3 (螺柱见 顶部连接 top_stack)
     screw("M3x8 超薄头 玻璃上中心 压螺柱", 0, 0.0, 0.0, B.AC_POST_TOP, 8.0, False, hd=B.AC_HEAD_D, hh=B.AC_HEAD_H, engage=("螺柱 M3 内牙", B.AC_POST_TOP - 8.0, B.AC_POST_TOP))
+if B.GT_ACR:   # 11-27 用户「螺丝也加进整机」: 屏幕顶 顶部连接 的 M3×20 长条 ×3 / M3×16 蓝件 ×2 / 法兰螺母 ×3 (中心 M3×8 顶已在上面)
+    import top_conn_v1_2 as _TC
+    for _n, _s, _k in _TC.fasteners():
+        if _n.endswith(' 顶'): continue
+        add(f"{_n} (顶部连接)", _s, "#C0C0C0" if _k == 'scr' else "#707070")
 # 7c 玻璃上 横锁 (11-25): 8×M3×14 超薄头 径向从外往里 (支承 r102.7), 穿红件外卡 + 玻璃管 Φ5 孔 → 管内弧形件 M3 法兰螺母 (11-28 起法兰朝外 r91.3–92.2, upper 同)
 from OCP.gp import gp_Trsf as _GT, gp_Ax1 as _GA, gp_Pnt as _GP, gp_Dir as _GD, gp_Vec as _GV
 def _radial(sh, a, z):    # 局部 z 轴 → 径向 x 轴, 再抬到 Z, 转到角度 a
@@ -221,7 +226,7 @@ for i, (x, y) in enumerate([] if B.ROTOR_B else L.FOOT_PTS):   # 转子盘B: 立
     screw(f"M3x{L.FOOT_SCREW_L:g} 内六角 立板耳朵 (兼锁盘)", i, x, y, L.FOOT_CB_Z, L.FOOT_SCREW_L, False, hd=5.5, hh=3.0, engage=("铜螺母", *L.HUB_INS))
 for i, x in enumerate([] if B.ROTOR_B else L.BAR_SCR_X):   # 11-20 转子盘B: 夹条螺丝在 12b 段 (从屏幕玻纤板底往上)
     screw(f"M3x{L.BAR_SCR_L:g} 内六角 立板→夹条 (自攻)", i, x, L.BAR_SCR_Y, L.BAR_SCR_BEAR, L.BAR_SCR_L, True, hd=5.5, hh=3.0, engage=("夹条 Φ2.6 自攻", L.Z0, L.Z0 + L.BAR_TAP_H))
-for i, sx in enumerate((1, -1)):
+for i, sx in enumerate(() if B.GT_ACR else (1, -1)):   # 11-27 亚克力: 旧顶帽/梳齿取消, 屏幕顶 = 顶部连接
     screw("M3x8 内六角 梳齿→帽", i, sx * L.COMB_FIX_X, L.ECC, L.COMB_Z1, 8.0, False, hd=5.5, hh=3.0, engage=("铜螺母", L.Z1, L.Z1 + L.CAP_T))
     add(f"M3x4 铜螺母 灯板顶帽 #{i}", insert(sx * L.COMB_FIX_X, L.ECC, L.Z1, L.CAP_T), "#B8860B")
 BB_NUT_Z0 = L.RIM_TOP + B.BB_STANDOFF + B.BB_T                 # 板顶 Z36.6
@@ -319,7 +324,7 @@ if B.ROTOR_B:
     for i, (x, y) in enumerate(RB.SHR_LOCK_PTS):  # 11-21 罩子锁点 ×8: DIN912 从罩耳顶往下, 穿罩耳 + 支撑件, 拧进支撑件底面倒扣的 M3 法兰螺母 (法兰朝下坐承载盘顶); 尾离承载盘顶 0.5
         screw(f"M3x{RSB.MNT_L:g} 内六角 转子罩耳→屏幕支撑件 罩子锁点", i, x, y, RB.SHR_SCR_BEAR, RSB.MNT_L, False, hd=5.5, hh=3.0, engage=("M3 法兰螺母", *RB.LOCK_NUT_Z))
         add(f"M3 法兰螺母 屏幕支撑件底圆沉孔 罩子锁点 #{i}", _nut_at(flange_nut, x, y, RB.LOCK_NUT_Z[0]), "#707070")
-    for i, a in enumerate(RSB.LS_ALL):            # 11-25 顶盖单独拆: 每片 3×M3×8 超薄头从盖面沉孔往下, 法兰螺母从环凸块底面塞六角窝 (法兰朝下贴凸块底)
+    for i, a in enumerate(RSB.LS_ALL):            # 11-25 顶盖单独拆: 每片 4×M3×8 (11-27 3→4) 超薄头从盖面沉孔往下, 法兰螺母从环凸块底面塞六角窝 (法兰朝下贴凸块底)
         x, y = RSB.LS_PTS[a]
         screw(f"M3x{RSB.LS_L:g} 超薄头 转子罩顶盖→侧环", i, x, y, RSB.LS_BEAR, RSB.LS_L, False, hd=7.0, hh=1.5, engage=("M3 法兰螺母", *RSB.LS_NUT_Z))
         add(f"M3 法兰螺母 转子罩侧环凸块底 (法兰朝下) 顶盖 #{i}", _nut_at(flange_nut, x, y, RSB.LS_NUT_Z[0]), "#707070")
@@ -517,7 +522,7 @@ if __name__ == '__main__' or _os_f.environ.get('FASTENERS_REPORT'):
           ('线圈驱动 电解电容', B.CD.cap, '#1155CC', 0.05), ('线圈驱动 散热片', B.CD.sink2, '#C0392B', 0.05),
           ('按键支架 key_bracket_v1_2', B.key_bracket, '#F1C232', 0.03), ('按键板 (简模)', B.key_board, '#2E7D32', 0.03),
           ('灯板支撑 +x led_post_a', LS.post_a, '#F1C232', 0.03), ('灯板支撑 -x led_post_b', LS.post_b, '#E69138', 0.03), ('灯板夹条 led_bar', LS.bar_s, '#8E7CC3', 0.03),
-          ('灯板顶部件 led_top', LS.top, '#6FA8DC', 0.03), ('灯板梳齿 led_comb', LS.comb_s, '#9FC5E8', 0.03),
+          *([(n, __import__('top_conn_v1_2').get(c), col, 0.03) for n, c, col, _k in __import__('top_conn_v1_2').PARTS] if B.GT_ACR else [('灯板顶部件 led_top', LS.top, '#6FA8DC', 0.03), ('灯板梳齿 led_comb', LS.comb_s, '#9FC5E8', 0.03)]),   # 11-27 屏幕顶 = 顶部连接
           ('转子罩 a rotor_shroud_a_v1_2', RS.shr_a, '#6FA8DC', 0.05), ('转子罩 b rotor_shroud_b_v1_2', RS.shr_b, '#93C47D', 0.05), ('转子罩顶盖 +y rotor_lid_v1_2', RS.lid_a, '#CFE2F3', 0.05), ('转子罩顶盖 −y rotor_lid_b_v1_2', RS.lid_b, '#A4C2F4', 0.05),
           ('无线托盘 wireless_holder_v1_2', WH.H, '#F1C232', 0.03), ('无线供电模块 30.5×49×15 (占位)', WH.module, '#3D85C6', 0.05),
           ('MR30 座 mr30_seat_v1_2', MW_SEAT, '#F1C232', 0.03), ('电机线束线夹 motor_wire_clamp_v1_2', MW_CLAMP, '#E69138', 0.03)]

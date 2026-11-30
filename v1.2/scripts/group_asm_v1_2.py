@@ -56,7 +56,7 @@ GROUPS = {
         ('线圈驱动 电解电容 Φ10×20', lambda: B.CD.cap, '#1155CC', None, 1, 'E'),
         ('线圈驱动 散热片', lambda: B.CD.sink2, '#C0392B', None, 1, 'E'),
         ('XT60 压块', lambda: B.xt_clamp, '#F1C232', 'xt60_clamp_v1_2', 1, 'P'),
-        ('XT60 底垫', lambda: B.xt_shim, '#E69138', None, 1, 'P'),
+        ('XT60 底垫', lambda: B.xt_shim, '#E69138', 'xt60_shim_v1_2', 1, 'P'),
         ('按键支架', lambda: B.key_bracket, '#F1C232', 'key_bracket_v1_2', 1, 'P'),
         ('按键板 (简模)', lambda: B.key_board, '#2E7D32', None, 1, 'E'),
         ('按键帽', None, None, 'key_cap_v1_2', 1, 'P'),
@@ -66,7 +66,7 @@ GROUPS = {
         ('电机线束线夹', lambda: M.MW.wire_clamp(), '#E69138', 'motor_wire_clamp_v1_2', 1, 'P'),
         ('定子盘 flange_disc', lambda: B.flange_disc, '#D9A441', 'flange_disc_v1_2', 1, 'P'),
         ('安装法兰 mounting_flange', lambda: B.mounting_flange, '#B5895A', 'mounting_flange_v1_2', 1, 'P'),
-        ('定子光电发射板压片 ir_clamp', lambda: B.ir_clamp, '#E69138', 'ir_clamp_v1_2', 1, 'P'),   # 11-27 原 定子盘/ 文件夹并入
+        ('定子光电发射板压片 ir_clamp_b (3 厚, sup_b 切片)', lambda: __import__('ir_clamp_b_v1_2').ir_clamp_b, '#E69138', 'ir_clamp_b_v1_2', 1, 'P'),   # 11-27 用户「发射用的这个」: 用 ir_clamp_b (11-24), 旧 ir_clamp_v1_2 不用
     ]),
     2: ('转子盘组', '灯以下的旋转件', [
         ('转子玻纤板 Φ165×3 (板厂件)', lambda: M.RB.fr4, '#C9B458', 'fr4_plate_v1_2b', 1, 'E'),
@@ -86,9 +86,10 @@ GROUPS = {
         ('灯板 B (−y)', lambda: M.LS.led_b, '#0E3B22', None, 1, 'E'),
         ('MIP LED (两板)', _leds, '#D35400', None, 1, 'E'),
         ('灯板夹条 led_bar', lambda: M.LS.bar_s, '#8E7CC3', 'led_bar_v1_2', 1, 'P'),
-        ('灯板梳齿 led_comb', lambda: M.LS.comb_s, '#9FC5E8', 'led_comb_v1_2', 1, 'P'),
-        ('灯板顶部件 led_top', lambda: M.LS.top, '#6FA8DC', 'led_top_v1_2', 1, 'P'),
-        ('中心轴 Φ8/Φ5 (占位, 以顶部连接为准)' if B.GT_ACR else 'Φ8 钢轴', lambda: M.LS.rod, '#999999', None, 1, 'E'),
+        *([(n, (lambda c=c: __import__('top_conn_v1_2').get(c)), col, c, 1, k) for n, c, col, k in __import__('top_conn_v1_2').PARTS] if B.GT_ACR else   # 11-27 屏幕顶 = 顶部连接 (长条+蓝件+M3 螺柱+梳齿), 替旧 led_top/led_comb
+          [('灯板梳齿 led_comb', lambda: M.LS.comb_s, '#9FC5E8', 'led_comb_v1_2', 1, 'P'),
+           ('灯板顶部件 led_top', lambda: M.LS.top, '#6FA8DC', 'led_top_v1_2', 1, 'P')]),
+        *([] if B.GT_ACR else [('Φ8 钢轴', lambda: M.LS.rod, '#999999', None, 1, 'E')]),   # 11-27 亚克力: 中心轴 = 顶部连接 M3 螺柱
         *([] if B.GT_ACR else [('688 轴承', lambda: M.LS.brg, '#666666', None, 1, 'E')]),   # 11-27 亚克力顶: 轴承 MR105 归 ④
         ('桥板 A/B', lambda: M.LS.comp([M.F.bridge_a, M.F.bridge_b]), '#1E8449', None, 2, 'E'),
         ('FPC A/B', lambda: M.LS.comp([M.F.fpc_a, M.F.fpc_b]), '#E67E22', 'fpc_v1_2', 2, 'E'),
@@ -102,7 +103,7 @@ GROUPS = {
         ('玻璃罩 OD200×5 (外购)', lambda: B.tube, '#D6EAF8', None, 1, 'E'),
         *([('玻璃上 外卡环 (红绿合一) glass_top_ring', lambda: B.glass_top_ring, '#7FB3D5', 'glass_top_ring_v1_2', 1, 'P'),   # 11-27 亚克力顶 (build_v1_2 GT_ACR)
            ('管内弧形件 glass_top_lug ×8', lambda: M.LS.comp(B.glass_top_lugs), '#F1C232', 'glass_top_lug_v1_2', 8, 'P'),
-           ('亚克力顶 Ø200×8 (外协)', lambda: B.acrylic, '#AED6F1', 'glass_top_acrylic_v1_2', 1, 'E'),
+           ('亚克力顶 Φ200×8 (外协)', lambda: B.acrylic, '#AED6F1', 'glass_top_acrylic_v1_2', 1, 'E'),
            ('MR105ZZ 轴承 (Φ5×Φ10×3)', lambda: B.brg_mr105, '#666666', None, 1, 'E'),
            ('中心盖子 top_cap', lambda: B.top_cap, '#2E86C1', 'top_cap_v1_2', 1, 'P'),
            ] if B.GT_ACR else [
@@ -120,7 +121,7 @@ FOLDER = {g: V12 / '分组' / f'{g}_{name}' for g, (name, _, _) in GROUPS.items(
 def fastener_group(name):
     """紧固件 (fasteners_v1_2.F 的名称) → 组号。组间接口螺丝归后装的那组。"""
     if '玻璃' in name or '下罩' in name: return 4
-    if any(k in name for k in ('立板→夹条', '梳齿', '灯板顶帽')): return 3
+    if any(k in name for k in ('立板→夹条', '梳齿', '灯板顶帽', '顶部连接')): return 3
     if any(k in name for k in ('底板', '转子罩', '玻纤板→', '承载盘', '固定件', '支撑件', '无线')): return 2
     return 1
 
@@ -128,11 +129,16 @@ def fastener_group(name):
 def part_files(code):
     """件代号 → [(源文件, 目标名)]: 装配 STEP + 打印 STL (优先打印姿态) + 图纸 (取最新的那份)。"""
     d = V12 / 'models' / code; out = []
+    if not d.exists():                                   # 11-27: 同脚本出的副件放在主件目录 (mr30_floor / motor_wire_clamp 在 mr30_seat_v1_2/, xt60_shim 在 xt60_clamp_v1_2/)
+        hit = sorted(V12.glob(f'models/*/{code}.step'))
+        if hit: d = hit[0].parent
+        elif (V12 / '顶部连接' / '零件' / f'{code}.step').exists(): d = V12 / '顶部连接' / '零件'   # 11-27 顶部连接件
     if (d / f'{code}.step').exists(): out.append((d / f'{code}.step', f'{code}.step'))
     for s in (d / f'{code}_print.stl', V12 / 'out' / '打印STL' / f'{code}.stl', d / f'{code}.stl'):
         if s.exists(): out.append((s, f'{code}.stl')); break
     dw = sorted(d.glob(f'{code}_drawing*.pdf'), key=lambda f: f.stat().st_mtime)
     if dw: out.append((dw[-1], f'{code}_drawing.pdf'))
+    if d.parent.name == '顶部连接' and (d.parent / '顶部连接_零件_2D图.pdf').exists(): out.append((d.parent / '顶部连接_零件_2D图.pdf', '顶部连接_零件_2D图.pdf'))
     for x in d.glob('*.dxf'): out.append((x, x.name))
     return out
 
@@ -154,6 +160,27 @@ def sync_part(code):
     pd = FOLDER[g] / '零件'; pd.mkdir(parents=True, exist_ok=True)
     for src, nm in part_files(code): copy_safe(src, pd / nm)
     return FOLDER[g].name
+
+
+HEAVY = ('电机控制板', '灯板 A', '灯板 B', '桥板', 'V2 底板')   # 11-30 STEP 版: 细节模型太大 (控制板 418MB…) ⇒ 包络盒
+
+
+def step_items(parts, fast, prefix=''):
+    """组/整机 STEP 用: MIP LED 不含, HEAVY 件换包络盒 (名字带 '/' 的复合件逐子件包)。"""
+    from OCP.TopoDS import TopoDS_Iterator
+    from OCP.TopAbs import TopAbs_COMPOUND
+    out = []
+    for n, sh, col, *_ in parts:
+        if 'MIP LED' in n: continue
+        if any(k in n for k in HEAVY):
+            kids = []
+            if sh.ShapeType() == TopAbs_COMPOUND and '/' in n:
+                it = TopoDS_Iterator(sh)
+                while it.More(): kids.append(it.Value()); it.Next()
+            boxes = [B.gbox(*B.bbox(k)) for k in (kids or [sh])]
+            sh = B.fuse(*boxes) if len(boxes) > 1 else boxes[0]; n += f' (包络盒 x{len(boxes)}, 简化)'
+        out.append((prefix + n, sh, col or '#cccccc', None, False))
+    return out + [(prefix + n, sh, c, None, False) for n, sh, c in fast]
 
 
 def main():
@@ -191,6 +218,9 @@ def main():
               render_fig(g, name, parts, fast, scr, nut, gd)
               lap(f'{g} {name}: 组合图')
           if sig: sf.write_text(sig)
+        if '--step' in sys.argv or not same:   # 11-30 用户「发给结构的图出一个stp版本」: 组装配 STEP (含紧固件)
+            B.write_doc(step_items(parts, fast), gd / f'{name}.step', f'POV3D_V1.2_{g}_{name}')
+            lap(f'{g} {name}: STEP')
         copied = []
         if COPY:
             pd = gd / '零件'; pd.mkdir(exist_ok=True)

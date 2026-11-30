@@ -12,7 +12,7 @@ VER = sys.argv[1] if len(sys.argv) > 1 else 'flash'
 W = Path('/mnt/d/claude_workspace/pov3d/pcb/projects/POV3D_GW5A_Bridge_V2.0/layout/r11/B6F/W')
 if VER in ('flash', 'noflash'):
     os.environ['FPC_BRIDGE_W'] = str(W / 'step' / f'W_{VER}.step')
-    os.environ['FPC_BRIDGE_W_PCB'] = str(W / f'final_{VER}.kicad_pcb')
+    os.environ.setdefault('FPC_BRIDGE_W_PCB', str(W / f'final_{VER}.kicad_pcb'))   # 11-27: 可用环境变量指定 (final_flash 11-25 已改到 v22h, FPC1 脚1 挪 0.075, 与 11-24 的 W_flash.step(=v21) 不配)
     os.environ.setdefault('FPC_OSC1_H', '1.1')       # 同 11-19 定稿 (STEP 无 OSC1 模型)
 else: assert VER == 'old', VER
 with contextlib.redirect_stdout(io.StringIO()):
