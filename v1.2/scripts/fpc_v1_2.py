@@ -298,6 +298,7 @@ def _fp_at(pcb, ref):
 XW_DS = os.environ.get('FPC_SEAT_CRTYD', '0') != '1'
 XW_PAD2MOUTH, XW_BODY_D, XW_BODY_W = 6.40, 5.70, 39.95
 def _bb_seat(ref, rot=False, dy=0.0):
+    ref = V.SEAT_REF[ref]                           # 12-01 底板转 180°: 几何座位名 → 现在坐在那儿的 PCB 位号 (J5↔J6)
     """rot = 绕封装原点 (KiCad at) 转 180° (口 −y → +y, 脚 1 x 反号); dy = 世界 y 平移"""
     x0, y0, x1, y1 = _bbp[ref]                      # CrtYd; Fab = CrtYd 内缩 0.2
     xh, mouth, depth = (x1 - x0) / 2 - 0.2, y0 + 0.2, (y1 - y0) - 0.4

@@ -7,7 +7,7 @@
     板背面贴 Y=0 (只 1 块; 两块背靠背的间距/偏心 V2 还没定)。
 高度全从 build_v1_2 读: Z_BB0 (转接板底) / BB_T / CZ06_H / Z_SCR0 (灯板下沿)。
 """
-import math, re
+import math, re, os
 from pathlib import Path
 from OCP.gp import gp_Pnt, gp_Trsf, gp_Ax1, gp_Dir, gp_Vec
 from OCP.BRepPrimAPI import BRepPrimAPI_MakeBox
@@ -44,6 +44,12 @@ BB_POLY_R4J = _fillet_rect(-51.2, 8.6, 51.2, 60.5, 6.0)   # 11-17 晚 r4j: 右�
 BB_POLY = BB_POLY_R4J                                # 11-19 用户: 板框用 r4j 矩形 102.4×51.9 (x±51.2, y8.6–60.5, R6, 孔距 93.6×43.0), R85 圆弧方案作废
 BB_R = 81.7                                          # 11-19 回 81.7 (r4j 最远 r76.78); 11-18 夜曾 85.01 跟 R85 圆弧; 原 81.7: 11-16 晚 改回 Φ170: 底板外接限 r81.7 (Φ175 时曾 r84.2; 原 r83)
 BB_C = (150.0, 100.0)                                # 转轴 (KiCad); r2: 世界 (x, y) = (kx − 150, 100 − ky), 已与 bbox_r2.json 核对
+# 12-01 用户「底板转 180°」(为光电接收线短): 绕板框中心 (0, BB_YC) 转 180°, 世界 (x, y) → (−x, 2·BB_YC − y)。
+#   板框 / 4 安装孔 / CZ06 包络都关于该中心对称 ⇒ 承载盘孔位不变; J5 ↔ J6 正好互换位置 (位置/朝向/1 脚 x 与原来一样, 两座逐脚同定义只差 A_/B_ 前缀)
+#   ⇒ FPC 几何不变, 桥板 A 插 J6 / 桥板 B 插 J5 (A/B 两路数据对调, FPGA 约束里换)。BB_ROT180=0 回原朝向。
+BB_ROT180 = os.environ.get('BB_ROT180', '1') != '0'
+BB_YC = (8.6 + 60.5) / 2                             # 34.55 r4j 板框中心 y
+SEAT_REF = {'J5': 'J6', 'J6': 'J5'} if BB_ROT180 else {'J5': 'J5', 'J6': 'J6'}   # 几何座位 (原 J5 = 外侧, 原 J6 = 内侧) → 现在坐在那儿的 PCB 位号
 # 限高 (板顶以上, mm); 没列的 = 1.2 (0402~0805 / SOT / QFN 一类)
 H_BY_FP = {
     'BL-M7921AU1': 3.7, 'CP_EIA-7343-20_Kemet-V': 2.0, 'CP_Elec_10x10.5': 10.8, 'C_1210_3225Metric': 2.5, 'D_SMB': 2.3,
@@ -61,7 +67,7 @@ H_BY_FP = {
 }
 SKIP_FP = ('MountingHole', 'DF40HC')                 # 孔不建; DF40 归 CZ06
 CZ06_W, CZ06_D, DF40_H, CZ06_PCB_T = 60.0, 35.0, 3.0, 1.6
-CZ06_C = (0.0, 48.32)                                # 11-16 r3 rev c: CZ06 中心 (板体 x±30 y30.82–65.82, 转 180°), 长边 60 沿 x
+CZ06_C = (0.0, 48.32) if not BB_ROT180 else (0.0, 2 * BB_YC - 48.32)                                # 11-16 r3 rev c: CZ06 中心 (板体 x±30 y30.82–65.82, 转 180°), 长边 60 沿 x
 LED_STEP = Path(__file__).resolve().parent.parent / 'boards' / 'led_v0.2.0_2026-11-13.step'
 LED_HALF_H = 104.004                                 # STEP 里板 y −104.004..104.004
 
@@ -75,7 +81,9 @@ def _comp(shapes):
     return c
 
 
-def _w(kx, ky): return kx - BB_C[0], -(ky - BB_C[1])
+def _w(kx, ky):
+    x, y = kx - BB_C[0], -(ky - BB_C[1])
+    return (-x, 2 * BB_YC - y) if BB_ROT180 else (x, y)
 
 
 def baseboard_parts():
@@ -144,6 +152,8 @@ def _make(B):
     led = B.xf(B.xf(led, t), t2)
     t3 = gp_Trsf(); t3.SetTranslation(gp_Vec(0, 0, z0))
     bb_step = B.xf(B.one(BB_STEP), t3)     # r2 交付 STEP (z0 = 板底) → 世界
+    if BB_ROT180:                          # 12-01 绕 (0, BB_YC) 转 180°
+        t4 = gp_Trsf(); t4.SetRotation(gp_Ax1(gp_Pnt(0, BB_YC, 0), gp_Dir(0, 0, 1)), math.pi); bb_step = B.xf(bb_step, t4)
     tall = sorted(((h, ref, fp, bb) for ref, fp, bb, h in parts), reverse=True)[:8]
     return dict(baseboard=pcb, bb_parts=_comp(comps), cz06=cz, led=led, bb_step=bb_step,
                 info=dict(outline=(x0, y0, x1, y1), outline_r=BB_R, n_parts=len(parts), n_bottom=sum(1 for p in parts if p[3] < 0),

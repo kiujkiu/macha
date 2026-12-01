@@ -388,6 +388,7 @@ def report():
                   rim=B.rim, hub=B.hub, shroud_lo=B.shroud_lo, shroud_hi=B.shroud_hi, glass=B.tube,
                   glass_top=B.glass_top, glass_top_hub=B.glass_top_hub, key_bracket=B.key_bracket,
                   **{f'env {k}': v for k, v in env.items()}, **{f'罩底凸台包络 @{a:g}°': v for a, v in SHR_BOSS.items()})
+    OTHERS = {k: v for k, v in OTHERS.items() if v is not None}   # 12-01: 屏幕顶部连接并入整机后 glass_top_hub 为 None (bbac4da 起这里会崩)
     rep = dict(interf={}, fasteners={}, misc={})
     for a, sa in SUP.items():
         n = 0
@@ -465,6 +466,7 @@ def report():
         Vv, T = mesh(shape, defl); return np.hypot(Vv[:, 0], Vv[:, 1]), Vv[:, 2]
     rot_parts = [post_a, post_b, bar_s, top, comb_s, ant_a, ant_b] + [s for _, s in foot_scr + comb_scr]
     static = dict(tube=B.tube, shroud_lo=B.shroud_lo, shroud_hi=B.shroud_hi, glass_top=B.glass_top, glass_top_hub=B.glass_top_hub)
+    static = {k: v for k, v in static.items() if v is not None}
     env_rows = []
     r_rot = np.concatenate([rz(s)[0] for s in rot_parts]); z_rot = np.concatenate([rz(s)[1] for s in rot_parts])
     st = {k: rz(s, 0.05) for k, s in static.items()}
