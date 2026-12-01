@@ -26,8 +26,8 @@ IF = dict(z_led=L.Z1, ecc=L.ECC, gap=2 * L.GAP_HALF, z_glass0=B.GD_Z0, z_glass1=
 DY = (2 * L.GAP_HALF - IF['gap']) / 2            # 11-28 用户「顶部连接按5走」: 间隙跟主模型 (5.0, 铜柱), DY = 0; 原本设计区 4.6
 P = dict(bar_t=5.0, bar_hx=83.0, bar_hy=4.5, rib_t=None, rib_h=3.0, rib_hx=81.5, hole=3.4, slot=0.3, nut_x=L.SO_X, nut_af=L.SO_AF, nut_l=L.SO_L,
          scr_l=20.0, head_d=7.0, head_h=1.5, cb_d=7.0, cb_h=2.0,                                # 长条 3 根 M3×20 超薄头; 中间沉孔 Φ7×2
-         fx=21.0, pad_w=12.0, disc_d=18.0, fn_d=8.0, fn_h=3.7, fn_fl=7.6, fn_af=5.5,            # 蓝件锁点 ±21 / 圆端条宽 / 中央圆 / 法兰螺母沉孔
-         pl_t=6.0, web=2.0, post_fn_h=10.07, bore=5.2, boss_d=17.0, sleeve=10.0, hfn_d=11.0,                   # 蓝件: 底板 / 隔板 / 螺柱螺母沉孔深 / 外套内径 / 外径 / 套长
+         fx=21.0, pad_w=12.0, disc_d=12.0, fn_d=8.0, fn_h=3.7, fn_fl=7.6, fn_af=5.5,            # 蓝件锁点 ±21 / 圆端条宽 / 中央圆 / 法兰螺母沉孔
+         pl_t=6.0, web=2.0, post_fn_h=4.07, bore=5.2, boss_d=12.0, sleeve=15.0, hfn_d=9.0, sleeve_d=8.0,                   # 蓝件: 底板 / 隔板 / 螺柱螺母沉孔深 / 外套内径 / 外径 / 套长
          post_d=5.0, post_l=None, post_m=6.0, over=0.5, brg=(5.0, 10.0, 3.0), top_scr=8.0,       # 螺柱 (长度由 Z 算) / 伸出轴承 / MR105ZZ / 顶螺丝 M3×8
          fix_l=16.0, comb_t=4.0, comb_hole=17.2, comb_ring=25.0, comb_beam_y=4.0, comb_teeth=[16.0, 26.0, 36.0, 46.0], tooth_w=6.0, tooth_y=15.0, slots_y=[6.5, 12.0],
          )
@@ -36,7 +36,7 @@ P['rib_t'] = IF['gap']   # 长条底中肋 = 两屏间隙 (11-28 4.6 → 5)
 WIN = dict(top=(L.Z0 + 166 + 27.97375, L.Z0 + 166 + 37.97375), mid=L.SO_WIN_MID_Z, bot=L.SO_WIN_Z)
 # 11-26 用户「轴承位置太深了，我放不进去」: 695 顶面 = 堵头顶面 (原低 6.07) ⇒ 螺柱整体抬 6.07, 蓝件底螺母沉孔由 4 加深 (螺母仍贴隔板)
 z1, ecc = IF['z_led'], IF['ecc']; g0, g1 = IF['z_glass0'], IF['z_glass1']; zc = z1 + P['bar_t']; zp = zc + P['pl_t']
-# 11-27 亚克力: 蓝件不动 (螺柱肩 = 绿顶 + 沉孔 10.07 + 隔板 2), 螺柱顶 = 主模型 AC_POST_TOP (伸出 MR105 0.5) ⇒ 螺柱长度跟着算
+# 11-27 亚克力: 蓝件不动 (螺柱肩 = 绿顶 + 沉孔 10.07 + 隔板 2; 11-30 沉孔 → 9.07 ⇒ 肩降 1, 螺柱 44 → 标准 45; 同日用户「用 50」: 沉孔 4.07 (法兰螺母 3.7), 外套 10 → 15 保持外套顶不变), 螺柱顶 = 主模型 AC_POST_TOP (伸出 MR105 0.5) ⇒ 螺柱长度跟着算
 bz0, bz1, pt = IF['mr0'], IF['mr1'], IF['post_top']; zs = zc + P['post_fn_h'] + P['web']; P['post_l'] = round(pt - zs, 2); zb = zs + P['sleeve']; zt = zp + P['comb_t']
 NUTS = []
 for row, (w0, w1) in WIN.items():
@@ -62,7 +62,7 @@ def led_top_bar():
     for sx in (1, -1): s = cut(s, cyl(sx * P['fx'], ecc, P['hole'], z1 - 9, zc + 1), cyl(sx * P['fx'], ecc, P['fn_d'], z1 - 9, z1 + P['fn_h']))
     return clean(s)
 def post_holder():
-    s = fuse(pad(zc, zp), cyl(0, 0, P['boss_d'], zp - 0.01, zb))
+    s = fuse(pad(zc, zp), cyl(0, 0, P['sleeve_d'], min(zs, zp) - 0.01, zb), *([cyl(0, 0, P['boss_d'], zp - 0.01, zs)] if zs > zp + 0.5 else []))   # 11-30 螺柱 50: 肩 253.58 ≈ 板顶, Φ12 下段消失   # 11-30 用户: 上段外套 Φ17→Φ8 (壁 1.4); 下段 Φ17→Φ12 包螺母沉孔 Φ11→Φ9 (壁 1.5)
     s = cut(s, cyl(0, 0, P['bore'], zs, zb + 1), cyl(0, 0, P['hole'], zc - 1, zs + 1), cyl(0, 0, P['hfn_d'], zc - 1, zc + P['post_fn_h']))   # 11-26 用户: 沉孔 Φ8→Φ11 (套筒能进), 外套 Φ14→Φ17 保壁厚 3
     for sx in (1, -1): s = cut(s, cyl(sx * P['fx'], ecc, P['hole'], zc - 1, zp + 1))
     return clean(s)
@@ -97,7 +97,7 @@ for n, s in NS:
     v = L.common_v(s, L.bar_s)
     if v > 1e-2: print('  铜螺母×夹条', n, R2(v))
 d = lambda a, b: R2(BRepExtrema_DistShapeShape(a, b).Value())
-print('间隙: 外套↔螺柱', d(hold, post), '绿件↔铜螺母', min(d(bar, s) for n, s in NS if 'top' in n), '梳齿↔蓝', d(comb_s, hold), '螺柱↔亚克力', d(post, B.acrylic), 'MR105↔亚克力', d(brg, B.acrylic), '顶螺丝↔顶盖', d(SCR[-1][1], B.top_cap), '外套顶↔亚克力底', R2(g0 - zb), '中螺丝头↔蓝件螺母', d(SCR[1][1], FN[2][1]))
+print('间隙: 外套↔螺柱', d(hold, post), '绿件↔铜螺母', min(d(bar, s) for n, s in NS if 'top' in n), '梳齿↔蓝', d(comb_s, hold), '螺柱↔亚克力', d(post, B.acrylic), 'MR105↔亚克力', d(brg, B.acrylic), '顶螺丝↔顶盖', d(SCR[-1][1], B.top_cap), '中螺丝头↔蓝件螺母', d(SCR[1][1], FN[2][1]), '外套顶↔亚克力底', R2(g0 - zb))
 I = math.pi * (P['post_d'] ** 4) / 64; k = lambda a: 3 * 2e5 * I / a ** 3
 bm = (bz0 + bz1) / 2
 print(f'螺柱 10N 挠度: 套内不碰 {10 / k(bm - zs):.3f}, 从套口起 {10 / k(bm - zb):.3f}; 套内倾斜上限在轴承处 {(P["bore"] - P["post_d"]) / P["sleeve"] * (bm - zs):.2f}')

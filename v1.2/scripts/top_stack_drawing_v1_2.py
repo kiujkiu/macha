@@ -164,7 +164,7 @@ def notes(hd, L_):
 notes('件号', ['1 绿  屏幕顶长条 led_top_bar (打印)', '2 蓝  螺柱衔接件 post_holder (打印)', f'3 紫  M3 螺柱 Φ5×{F(P["post_l"])}, 阳牙 6, 顶内牙', '4 轴承 MR105ZZ 5×10×3', '5 亚克力 Φ200×8 (主模型; 中心 Φ10.05 深 6 + Φ8.5 通)', '6 配平梳齿 led_comb (打印, 锁孔改 ±21)', '7 顶盖 top_cap (主模型, 顶面齐平)'])
 notes('螺丝', ['3× M3×20 超薄头 头 Φ7×1.5 (绿, 左中右)', '2× M3×16 超薄头 (梳齿+蓝+绿)', '   不装梳齿用 M3×12', '1× M3×8 超薄头 (螺柱顶)', '3× M3 法兰螺母 (绿 Φ8 / 蓝 Φ11 沉孔)', '2× 定位套 Φ8×2 (绿件, 防螺母转)', '蓝件螺母: Φ11 沉孔, Φ8 套不适用'])
 notes('装配顺序', ['1. 两颗法兰螺母 + 定位套压进绿件底', '2. 绿件放两屏顶, 3 根 M3×20 锁屏', '3. 法兰螺母从蓝件底推到沉孔顶 (Φ' + F(P['hfn_d']) + ' 深 ' + F(P['post_fn_h']) + ')', '4. 螺柱插进外套, 拧进螺母到肩', '5. 蓝件 (+梳齿) 用 2 根 M3 锁绿件', '6. 亚克力套过螺柱落到管端 (外卡环锁)', '7. MR105 从亚克力顶面放入, 坐台肩、套螺柱', '8. 顶螺丝锁螺柱 (压柱端), 压上顶盖 (齐平)'])
-notes('配合', ['外套内 Φ5.2 / 螺柱 Φ5 (单边 0.1)', f'MR105 Φ10 / 亚克力孔 Φ{F(IF["ac_bore"])}; 螺柱 Φ5 / 通孔 Φ{F(IF["hole_d"])}', '头 Φ7 / 顶盖裙边内 Φ8, 头顶离盖 0.3', '筋厚 4.6 = 两屏间隙 = 螺母对边', f'法兰螺母沉孔 绿 Φ8×3.7 / 蓝 Φ{F(P["hfn_d"])}×{F(P["post_fn_h"])}', f'蓝外套 Φ{F(P["boss_d"])}: 沉孔处壁厚 {F((P["boss_d"] - P["hfn_d"]) / 2)}'])
+notes('配合', ['外套内 Φ5.2 / 螺柱 Φ5 (单边 0.1)', f'MR105 Φ10 / 亚克力孔 Φ{F(IF["ac_bore"])}; 螺柱 Φ5 / 通孔 Φ{F(IF["hole_d"])}', '头 Φ7 / 顶盖裙边内 Φ8, 头顶离盖 0.3', '筋厚 4.6 = 两屏间隙 = 螺母对边', f'法兰螺母沉孔 绿 Φ8×3.7 / 蓝 Φ{F(P["hfn_d"])}×{F(P["post_fn_h"])}', f'蓝外套 上 Φ{F(P["sleeve_d"])} 壁 {F((P["sleeve_d"] - P["bore"]) / 2)} / 下 Φ{F(P["boss_d"])} 沉孔处壁 {F((P["boss_d"] - P["hfn_d"]) / 2)}'])
 frame('顶部连接 第二版 装配', 'POV3D V1.2  (亚克力 8 方案; 亚克力/MR105/顶盖读主模型)', '数量: 1 套', '顶部连接_装配_2D图')
 
 # ================= 零件 =================
@@ -186,14 +186,14 @@ def endsec(X, Y, at, t, k=3):
     title(X, E.y(zc) + 9, t, E); return E
 E = endsec(38, 160, nx, '绿 剖 x=78.88   3:1'); vchain(pg, [E.y(v) for v in (zr, z1, zc)], ['3', '5'], E.x(ecc + by), E.x(ecc + by) + 5, size=2.3); hdim(pg, E.x(ecc - 2.3), E.x(ecc + 2.3), E.y(zr), E.y(zr) - 4, '筋厚 4.6', size=2.3); hdim(pg, E.x(ecc - by), E.x(ecc + by), E.y(zc), E.y(zc) + 3.5, F(2 * by), size=2.3)
 E = endsec(102, 160, fx, '绿 剖 x=21   3:1'); vchain(pg, [E.y(v) for v in (z1, z1 + P['fn_h'], zc)], ['沉孔 ' + F(P['fn_h']), F(P['bar_t'] - P['fn_h'])], E.x(ecc + 6), E.x(ecc + 6) + 5, size=2.3); hdim(pg, E.x(ecc - 4), E.x(ecc + 4), E.y(zr), E.y(zr) - 4, 'Φ8', size=2.3); hdim(pg, E.x(ecc - 6), E.x(ecc + 6), E.y(zc), E.y(zc) + 3.5, F(P['pad_w']), size=2.3)
-E = endsec(172, 160, 0, '绿 剖 x=0   3:1'); vchain(pg, [E.y(v) for v in (z1, zc - P['cb_h'], zc)], [F(P['bar_t'] - P['cb_h']), '沉 ' + F(P['cb_h'])], E.x(9), E.x(9) + 5, size=2.3); hdim(pg, E.x(ecc - 3.5), E.x(ecc + 3.5), E.y(zc), E.y(zc) + 3.5, 'Φ7', size=2.3); hchain(pg, [E.x(v) for v in (ecc - 6, ecc, 0, 9)], ['6', F(-ecc), 'R9'], E.y(zr), E.y(zr) - 4, size=2.3)
+E = endsec(172, 160, 0, '绿 剖 x=0   3:1'); vchain(pg, [E.y(v) for v in (z1, zc - P['cb_h'], zc)], [F(P['bar_t'] - P['cb_h']), '沉 ' + F(P['cb_h'])], E.x(P['disc_d'] / 2), E.x(P['disc_d'] / 2) + 5, size=2.3); hdim(pg, E.x(ecc - 3.5), E.x(ecc + 3.5), E.y(zc), E.y(zc) + 3.5, 'Φ7', size=2.3); hchain(pg, [E.x(v) for v in (ecc - 6, ecc, 0, P['disc_d'] / 2)], ['6', F(-ecc), 'R' + F(P['disc_d'] / 2)], E.y(zr), E.y(zr) - 4, size=2.3)
 
 H = V(74, 62, 1.5, 0, zc, (0, -160)); H.y_top = 34                      # 蓝 阶梯剖
 for a, b, yy in ((-9, 9, 0), (-40, -9, ecc), (9, 40, ecc)):
     for f in sec(clipx(S['post_holder'], a, b), 'y', yy): H.face(f, COL['post_holder'], HATCH['post_holder'], 'post_holder')
 title(74, 122, '蓝 ② post_holder  阶梯剖 (中 y=0, 两侧 y=-4.69)   1.5:1', H); H.cl((0, zc - 2), (0, zb + 3)); [H.cl((s * fx, zc - 2), (s * fx, zp + 3)) for s in (1, -1)]
 vchain(pg, [H.y(v) for v in (zc, zc + P['post_fn_h'], zs, zb)], ['沉孔 ' + F(P['post_fn_h']), '隔板 ' + F(P['web']), '套 ' + F(P['sleeve'])], H.x(10), H.x(29), size=2.3); vdim(pg, H.y(zc), H.y(zb), H.x(-9), H.x(-31), '总高 ' + F(zb - zc), size=2.4); vdim(pg, H.y(zc), H.y(zp), H.x(-27), H.x(-28) - 0.5, F(P['pl_t']), size=2.2)
-hchain(pg, [H.x(v) for v in (-P['hfn_d'] / 2, P['hfn_d'] / 2)], [f'Φ{F(P["hfn_d"])}'], H.y(zc), H.y(zc) - 4.5, size=2.3); hdim(pg, H.x(-fx), H.x(fx), H.y(zc), H.y(zc) - 10.5, '2× Φ3.4  距 ' + F(2 * fx), size=2.4); hdim(pg, H.x(-P['boss_d'] / 2), H.x(P['boss_d'] / 2), H.y(zb), H.y(zb) + 4, f'Φ{F(P["boss_d"])} / 内 Φ{F(P["bore"])}', size=2.4); lab(H, 0.8, zs - 1, 14, zs + 9, 'Φ3.4')
+hchain(pg, [H.x(v) for v in (-P['hfn_d'] / 2, P['hfn_d'] / 2)], [f'Φ{F(P["hfn_d"])}'], H.y(zc), H.y(zc) - 4.5, size=2.3); hdim(pg, H.x(-fx), H.x(fx), H.y(zc), H.y(zc) - 10.5, '2× Φ3.4  距 ' + F(2 * fx), size=2.4); hdim(pg, H.x(-P['sleeve_d'] / 2), H.x(P['sleeve_d'] / 2), H.y(zb), H.y(zb) + 4, f'Φ{F(P["sleeve_d"])} / 内 Φ{F(P["bore"])}', size=2.4); hdim(pg, H.x(-P['boss_d'] / 2), H.x(P['boss_d'] / 2), H.y(zs), H.y(zs) + 2.5, f'Φ{F(P["boss_d"])}', size=2.4); lab(H, 0.8, zs - 1, 14, zs + 9, 'Φ3.4')
 U = V(178, 74, 1.5, 0, ecc, (90, -160)); U.y_top = 16                   # 蓝 俯视
 for q in hlr([S['post_holder']], (0, 0, 1), (1, 0, 0))[0]: U.pl(q, lw=0.3, lay='post_holder')
 U.cl((-30, ecc), (30, ecc)); U.cl((-12, 0), (12, 0)); U.cl((0, -12), (0, 11)); title(172, 112, '蓝 俯视   1.5:1', U)
@@ -208,5 +208,5 @@ hdim(pg, Q.x(-IF['ac_bore'] / 2), Q.x(IF['ac_bore'] / 2), Q.y(g1), Q.y(g1) + 6, 
 hdim(pg, Q.x(-IF['hole_d'] / 2), Q.x(IF['hole_d'] / 2), Q.y(g0), Q.y(g0) - 6, 'Φ' + F(IF['hole_d']) + ' 通 / 螺柱 Φ5', size=2.4)
 vchain(pg, [Q.y(v) for v in (g0, bz0, bz1, pt, pt + P['head_h'], g1)], ['台肩 ' + F(bz0 - g0), 'MR105 ' + F(P['brg'][2]), '伸出 ' + F(P['over']), '头 ' + F(P['head_h']), '隙 0.3 + 盖 0.7'], Q.x(14), Q.x(17), size=2.3); vdim(pg, Q.y(g0), Q.y(g1), Q.x(-14), Q.x(-20), '亚克力 ' + F(g1 - g0), size=2.4)
 x0, y = 240, 150
-notes('说明', ['绿: 打印时顶面贴床、筋朝上, 不用支撑', '蓝: 板底贴床; Φ11 沉孔顶是桥接 (11 跨), 不用支撑', '梳齿: 只改锁孔 ±10.5 为 ±21, 其余不变 (STL 已出)', '法兰螺母沉孔按 0 间隙 (打印孔偏小时轻压)', f'螺柱 (买件) M3 Φ5×{F(P["post_l"])}: 阳牙 M3×6 + 顶端内牙 (吃 M3×8)', '亚克力 / 顶盖 / MR105 / 外卡环 尺寸以主模型图为准', f'轴心 (0,0); 屏中面 y={ecc:g}; Z0 = 底盘顶面, 屏顶 Z{z1:.2f}', '绿件两端腰孔 x 向 ±0.3, 中间圆孔定位'])
+notes('说明', ['绿: 打印时顶面贴床、筋朝上, 不用支撑', '蓝: 板底贴床; Φ' + F(P['hfn_d']) + ' 沉孔顶是桥接, 不用支撑', '梳齿: 只改锁孔 ±10.5 为 ±21, 其余不变 (STL 已出)', '法兰螺母沉孔按 0 间隙 (打印孔偏小时轻压)', f'螺柱 (买件) M3 Φ5×{F(P["post_l"])}: 阳牙 M3×6 + 顶端内牙 (吃 M3×8)', '亚克力 / 顶盖 / MR105 / 外卡环 尺寸以主模型图为准', f'轴心 (0,0); 屏中面 y={ecc:g}; Z0 = 底盘顶面, 屏顶 Z{z1:.2f}', '绿件两端腰孔 x 向 ±0.3, 中间圆孔定位'])
 frame('顶部连接 第二版 零件', 'POV3D V1.2  (亚克力 8 方案)', '数量: 各 1', '顶部连接_零件_2D图')
