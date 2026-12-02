@@ -34,7 +34,8 @@ B_PARTS = {
     'glass_clamp_ring_v1_2': ('clamp_ring', None, False),
     'glass_top_v1_2': ('glass_top', None, False),
     'glass_top_hub_v1_2': ('glass_top_hub', None, False),
-    'glass_top_lug_v1_2': ('glass_top_lug', None, False),
+    'glass_top_lug_v1_2': ('glass_top_lug', None, False),          # 8 块弧形件 (单块)
+    'glass_top_lug_ring_v1_2': ('glass_top_lug_ring', None, False),   # 12-01 整环版 (12-02 另存)
     'glass_top_clamp_v1_2': ('glass_top_clamp', None, False),
     'glass_top_ring_v1_2': ('glass_top_ring', None, False),   # 11-27 亚克力顶 (GT_ACR): 外卡环红绿合一
     'top_cap_v1_2': ('top_cap', None, False),
@@ -84,7 +85,8 @@ def stl(sh, f):
     BRepMesh_IncrementalMesh(sh, 0.02, False, 0.2, True); w = StlAPI_Writer(); w.ASCIIMode = False; w.Write(sh, str(f))
 PRINT_POSE = {                                     # 打印姿态 (绕轴转角) → models/<件>/<件>_print.stl, 居中落床
     'glass_top_ring_v1_2': ('x', 180),                # 翻面: 顶面贴床, 唇先打 (免支撑)
-    'glass_top_lug_v1_2': ('y', -90),                 # 内平面 (螺母沉孔面) 贴床, 外弧朝上
+    'glass_top_lug_v1_2': ('y', -90),                 # 8 块: 内平面 (螺母沉孔面) 贴床, 外弧朝上
+    'glass_top_lug_ring_v1_2': ('x', 0),              # 整环: 平放 (横孔水滴尖朝上)
     'top_cap_v1_2': ('x', 180),                       # 顶面朝下打 (11-27 top_cap.py 原姿态)
 }
 _fx = gp_Trsf(); _fx.SetRotation(gp_Ax1(gp_Pnt(0, 0, 0), gp_Dir(1, 0, 0)), 3.141592653589793)
