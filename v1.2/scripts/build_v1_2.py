@@ -931,14 +931,21 @@ for _a in GS_ANG:
     glass_top = cut(glass_top, xf(fuse(_xc(GS_Z, GS_HOLE, 98, 112), _xc(GS_Z, GS_CB_D, GS_SEAT, 112)), rotz(_a)))
     tube = cut(tube, xf(_xc(GS_Z, GS_GLASS_D, 93, 102), rotz(_a)), xf(_xc(GB_Z, GS_GLASS_D, 93, 102), rotz(_a)))   # 上 / 下各 8 孔
 glass_top = clean(glass_top)
-GL_RING = False                                    # 装配里用哪一种: False = 8 块弧形件 glass_top_lug_v1_2 (12-02 现行) / True = 整环 glass_top_lug_ring_v1_2; 两件都出文件
+GL_MODE = os.environ.get('GL_MODE', '8')          # 装配里用哪一种: '8' = 8 块弧形件 glass_top_lug_v1_2 / '4' = 4 段弧 glass_top_lug_x4_v1_2; 两件都出文件
 # 12-02 用户「保存 2 个: 一个是 8 个单独的片, 另一个是一个环; 单独的片改一下, 顶部要卡到上边的玻璃」:
-#   8 块弧形件顶面加高到亚克力底面 (= 管端 Z_GT, 间隙 0), 高 13 → 16.5, 底 / 孔位不变; 整环保持 12-01 版 (顶离管端 0.5)
+#   8 块弧形件顶面加高到亚克力底面 (= 管端 Z_GT, 间隙 0), 高 13 → 16.5, 底 / 孔位不变
+# 12-03 用户「环形的不行, 改成 4 个, 每个装 2 个螺丝 (玻璃加工有误差)」: 整环 → 4 段弧, 每段跨 2 孔 (a, a+45), 两孔外各留 GL_HW 弧长;
+#   截面 / Z / 水滴孔同 12-01 整环 (顶离管端 0.5), 平放打印; 段间空 ~35° 让各段单独贴管壁
 GL_Z1P = Z_GT                                      # 弧形件顶 298.08 = 亚克力底 (GT_ACR=0 时是红件平板底)
-glass_top_lug_ring = clean(cut(ann(GL_R0, GL_R, GL_Z0, GL_Z1), *[xf(_nut_pocket(GS_Z, GL_R0, GL_Z1, GL_R + 1, tear=True), rotz(a)) for a in GS_ANG]))   # 12-01 整环 (平放打印 ⇒ 横孔水滴形)
+GL_X4_DA = math.degrees(GL_HW / GL_R0)             # 孔外弧余量 (内面弧长 8) ≈ 5.18°
+def _arc_seg(r0, r1, z0, z1, a0, a1):              # 扇形环段 a0→a1 (°, 跨度 < 180)
+    big = 300.0
+    return cut(ann(r0, r1, z0, z1), xf(gbox(-big, -big, z0 - 1, big, 0, z1 + 1), rotz(a0)), xf(gbox(-big, 0, z0 - 1, big, big, z1 + 1), rotz(a1)))
+glass_top_lug_x4 = clean(cut(_arc_seg(GL_R0, GL_R, GL_Z0, GL_Z1, -GL_X4_DA, 45 + GL_X4_DA),
+                             *[xf(_nut_pocket(GS_Z, GL_R0, GL_Z1, GL_R + 1, tear=True), rotz(a)) for a in (0.0, 45.0)]))   # 单段 (孔 @0° / 45°)
 glass_top_lug = clean(cut(op(BRepAlgoAPI_Common, gbox(GL_R0, -GL_HW, GL_Z0, GL_R + 1, GL_HW, GL_Z1P), cyl(0, 0, 2 * GL_R, GL_Z0 - 1, GL_Z1P + 1)),
                           _nut_pocket(GS_Z, GL_R0, GL_Z1P, GL_R + 1)))   # 单块 (0° 方向); 内面 Φ8 圆沉孔
-glass_top_lugs = [glass_top_lug_ring] if GL_RING else [xf(glass_top_lug, rotz(a)) for a in GS_ANG]
+glass_top_lugs = [xf(glass_top_lug_x4, rotz(90 * k)) for k in range(4)] if GL_MODE == '4' else [xf(glass_top_lug, rotz(a)) for a in GS_ANG]
 glass_disc = ann(GD_ID / 2, GD_OD / 2, GD_Z0, GD_Z1)                           # 外购圆环玻璃 (装配用实体)
 # 中心堵头 (一件): 顶法兰 Φ32 压玻璃顶; 管 r8.2–9.8 穿 Φ20 孔 (单边 0.2); 孔下 30° 倒钩到 r11 (钩 1.0), 45° 导入到 r9; 6 条 2 宽槽 → 6 爪
 GT_BEARING = bool(int(os.environ.get('GT_BEARING', '1')))   # 11-14: 灯板顶轴进 688 ⇒ 默认开轴承窝   # 默认堵头; 1 = 法兰内开 688 轴承窝 (Φ8 轴从下穿爪内孔进来)

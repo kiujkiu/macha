@@ -102,14 +102,14 @@ GROUPS = {
         ('外卡环 glass_clamp_ring', lambda: B.clamp_ring, '#2E86C1', 'glass_clamp_ring_v1_2', 1, 'P'),
         ('玻璃罩 OD200×5 (外购)', lambda: B.tube, '#D6EAF8', None, 1, 'E'),
         *([('玻璃上 外卡环 (红绿合一) glass_top_ring', lambda: B.glass_top_ring, '#7FB3D5', 'glass_top_ring_v1_2', 1, 'P'),   # 11-27 亚克力顶 (build_v1_2 GT_ACR)
-           ('管内环 glass_top_lug' if B.GL_RING else '管内弧形件 glass_top_lug ×8', lambda: M.LS.comp(B.glass_top_lugs), '#F1C232', 'glass_top_lug_ring_v1_2' if B.GL_RING else 'glass_top_lug_v1_2', len(B.glass_top_lugs), 'P'),
+           ('管内弧段 glass_top_lug_x4 ×4' if B.GL_MODE == '4' else '管内弧形件 glass_top_lug ×8', lambda: M.LS.comp(B.glass_top_lugs), '#F1C232', 'glass_top_lug_x4_v1_2' if B.GL_MODE == '4' else 'glass_top_lug_v1_2', len(B.glass_top_lugs), 'P'),
            ('亚克力顶 Φ200×8 (外协)', lambda: B.acrylic, '#AED6F1', 'glass_top_acrylic_v1_2', 1, 'E'),
            ('MR105ZZ 轴承 (Φ5×Φ10×3)', lambda: B.brg_mr105, '#666666', None, 1, 'E'),
            ('中心盖子 top_cap', lambda: B.top_cap, '#2E86C1', 'top_cap_v1_2', 1, 'P'),
            ] if B.GT_ACR else [
            ('玻璃上 下件 (红) glass_top', lambda: B.glass_top, '#7FB3D5', 'glass_top_v1_2', 1, 'P'),
            ('玻璃上 上件 (绿) glass_top_clamp', lambda: B.glass_top_clamp, '#1B4F72', 'glass_top_clamp_v1_2', 1, 'P'),
-           ('管内环 glass_top_lug' if B.GL_RING else '管内弧形件 glass_top_lug ×8', lambda: M.LS.comp(B.glass_top_lugs), '#F1C232', 'glass_top_lug_ring_v1_2' if B.GL_RING else 'glass_top_lug_v1_2', len(B.glass_top_lugs), 'P'),   # 11-25 横锁
+           ('管内弧段 glass_top_lug_x4 ×4' if B.GL_MODE == '4' else '管内弧形件 glass_top_lug ×8', lambda: M.LS.comp(B.glass_top_lugs), '#F1C232', 'glass_top_lug_x4_v1_2' if B.GL_MODE == '4' else 'glass_top_lug_v1_2', len(B.glass_top_lugs), 'P'),   # 11-25 横锁
            ('中心堵头 glass_top_hub', lambda: B.glass_top_hub, '#2E86C1', 'glass_top_hub_v1_2', 1, 'P'),
            ('圆环玻璃 OD180×10 (外购)', lambda: B.glass_disc, '#AED6F1', None, 1, 'E')]),
     ]),

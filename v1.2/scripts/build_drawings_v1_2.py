@@ -372,22 +372,22 @@ SPECS.append(dict(
     sec=dict(ang=0, r0=80.0, auto_dims=False, zd=[(B.GL_Z0, B.GS_Z), (B.GS_Z, B.GL_Z1P), (B.GL_Z0, B.GL_Z1P)], rd=[(B.GL_R0, B.GL_R0 + B.GL_FL_H + B.GL_HEX_H), (B.GL_R0, B.GL_R)]),
     holes=[],
     notes=[f"孔 Φ{F(B.GS_HOLE)} 通, 孔心离件顶 {F(round(B.GL_Z1P - B.GS_Z, 2))} / 离件底 {F(round(B.GS_Z - B.GL_Z0, 2))} (孔心在管端下 {F(round(B.Z_GT - B.GS_Z, 2))})",
-           f"12-02: 件顶加高到管端 (= 亚克力底面, 间隙 0), 高 {F(2 * B.GL_HH)} → {F(round(B.GL_Z1P - B.GL_Z0, 2))}, 往上卡住亚克力; 底 / 孔位不变 (整环版另存 glass_top_lug_ring_v1_2)",
+           f"12-02: 件顶加高到管端 (= 亚克力底面, 间隙 0), 高 {F(2 * B.GL_HH)} → {F(round(B.GL_Z1P - B.GL_Z0, 2))}, 往上卡住亚克力; 底 / 孔位不变 (另一版: 4 段弧 glass_top_lug_x4_v1_2)",
            f"螺母窝 (11-28): 内面 Φ{F(B.GL_FL_D)} 圆沉孔 深 {F(B.GL_FL_H + B.GL_HEX_H)}, M3 法兰螺母法兰朝外塞到底, 到外弧剩 {F(B.GL_WEB)}",
            f"螺丝: 支承 r{F(B.GS_SEAT)} → 尾 r{F(round(B.GS_TIP, 2))} (不出内面 r{F(B.GL_R0)}), 吃 {F(B.GS_ENG)}",
            "装配: 螺母法兰朝外塞进内面圆沉孔 → 本件从管上口放进去, 顶面与管端齐平 (双面胶贴内壁) → 外面拧螺丝 (轻拧, 点螺纹胶) → 放亚克力, 压住 8 块顶面"]))
 SPECS.append(dict(
-    code="glass_top_lug_ring_v1_2", shape=B.glass_top_lug_ring, short="玻璃上 管内环 (横锁 ×8)", qty="1", date="2026-12-01", material="PETG", stl_asm=True,
-    title=f"玻璃上 管内环: Φ{F(2 * B.GL_R)} / Φ{F(2 * B.GL_R0)} × 高 {F(2 * B.GL_HH)}, 8 × 内面 Φ8 圆沉孔 @45° (法兰螺母法兰朝外)",
+    code="glass_top_lug_x4_v1_2", shape=B.glass_top_lug_x4, short="玻璃上 管内弧段 ×4 (每段 2 横锁)", qty="4", date="2026-12-03", material="PETG", stl_asm=True,
+    title=f"玻璃上 管内弧段: R{F(B.GL_R)} / R{F(B.GL_R0)} × 高 {F(2 * B.GL_HH)}, 圆心角 {F(round(45 + 2 * B.GL_X4_DA, 1))}°, 2 × 内面 Φ8 圆沉孔 相隔 45° (法兰螺母法兰朝外)",
     subtitle=f"贴玻璃管内壁 (管内 R{F(B.GL_OD / 2 - B.GL_T)}, 单边 0.5); M3×{F(B.GS_L)} 超薄头从管外锁进来; 与 8 块弧形件 glass_top_lug_v1_2 二选一",
-    orient="平放 (任一端面贴床); 横孔 / 沉孔顶部 45° 水滴尖, 免支撑", phi=[2 * B.GL_R0, 2 * B.GL_R],
+    orient="平放 (任一端面贴床); 横孔 / 沉孔顶部 45° 水滴尖, 免支撑",
     sec=dict(ang=0, r0=80.0, auto_dims=False, zd=[(B.GL_Z0, B.GS_Z), (B.GS_Z, B.GL_Z1), (B.GL_Z0, B.GL_Z1)], rd=[(B.GL_R0, B.GL_R0 + B.GL_FL_H + B.GL_HEX_H), (B.GL_R0, B.GL_R)]),
     holes=[],
-    notes=[f"孔 Φ{F(B.GS_HOLE)} 通, 孔心离件顶 {F(round(B.GL_Z1 - B.GS_Z, 2))} / 离件底 {F(round(B.GS_Z - B.GL_Z0, 2))} (孔心在管端下 {F(round(B.Z_GT - B.GS_Z, 2))}, 件顶在管端下 {F(round(B.Z_GT - B.GL_Z1, 2))})",
-           f"螺母窝 (11-28): 内面 Φ{F(B.GL_FL_D)} 圆沉孔 深 {F(B.GL_FL_H + B.GL_HEX_H)}, M3 法兰螺母法兰朝外塞到底, 到外弧剩 {F(B.GL_WEB)}",
+    notes=[f"孔 Φ{F(B.GS_HOLE)} 通 ×2 (0° / 45°), 孔外各留弧 {F(round(B.GL_X4_DA, 2))}° (内面弧长 {F(B.GL_HW)}); 孔心离件顶 {F(round(B.GL_Z1 - B.GS_Z, 2))} / 离件底 {F(round(B.GS_Z - B.GL_Z0, 2))} (件顶在管端下 {F(round(B.Z_GT - B.GL_Z1, 2))})",
+           f"螺母窝: 内面 Φ{F(B.GL_FL_D)} 圆沉孔 深 {F(B.GL_FL_H + B.GL_HEX_H)}, M3 法兰螺母法兰朝外塞到底, 到外弧剩 {F(B.GL_WEB)}",
            f"螺丝: 支承 r{F(B.GS_SEAT)} → 尾 r{F(round(B.GS_TIP, 2))} (不出内面 r{F(B.GL_R0)}), 吃 {F(B.GS_ENG)}",
-           "12-01 由 8 块弧形件合成整圈 (截面 / 孔位 / 角度 45k 不变); 外径比玻璃管内径小 1 (单边 0.5)",
-           "装配: 8 颗螺母法兰朝外塞进内面圆沉孔 → 环从管上口平放进去, 顶面离管端 0.5 (双面胶贴内壁或手托住) → 转到 8 孔对齐 → 外面拧螺丝 (先对角各带上, 再拧紧; 点螺纹胶)"]))
+           "12-03 整环 → 4 段 (玻璃管内径 / 圆度有误差, 整环装不进或孔对不齐); 截面 / Z / 孔角度 45k 同整环, 段间空着",
+           "装配: 每段 2 颗螺母法兰朝外塞进沉孔 → 段从管上口放进去对孔 (双面胶贴内壁) → 外面拧 2 颗螺丝 (轻拧, 点螺纹胶); 4 段依次"]))
 SPECS.append(dict(
     code="glass_top_hub_v1_2", shape=B.glass_top_hub, short="中心堵头 (卡扣)", qty="1", material="PETG (建议; PLA 先试)",
     title=f"中心堵头: 法兰 Φ{F(B.GH_FL_D)} + {B.GH_SLOTS} 爪卡扣穿圆环玻璃 Φ{F(B.GD_ID)} 孔" + (" + 688 轴承窝" if B.GT_BEARING else ""),
