@@ -115,7 +115,14 @@ W_A = sorted(a for a in W_CAND if _wa_ok(a))
 W_4X4 = True
 if W_4X4:
     W_A = [a for a in W_A if a not in (40.0, 140.0, 220.0, 320.0)]
-    assert len(W_A) == 16 and all(len([a for a in W_A if g <= a < g + 45]) == 4 for g in (45, 90, 225, 270)), W_A
+    # 12-03 用户「5*4 个孔是不是也行」「快点改一版」: 每组往唇端再加 1 孔 (步距仍 6.5): 41/139/221/319 (离起子孔 6.12, 沉孔边离唇端 2.05)
+    W_5X4 = True
+    if W_5X4:
+        _add = [41.0, 139.0, 221.0, 319.0]
+        assert all(_wa_ok(a) for a in _add)
+        W_A = sorted(W_A + _add)
+    _n = 5 if W_5X4 else 4
+    assert len(W_A) == 4 * _n and all(len([a for a in W_A if g <= a < g + 50]) == _n for g in (40, 90, 220, 270)), W_A
 def acc_cut(x, y, z0, z1):
     """起子孔 Φ ACC_D, 只切到罩壁内面 (r ≤ R0)"""
     return common(cyl(x, y, ACC_D, z0, z1), cyl(0, 0, 2 * R0, z0 - 1, z1 + 1))
