@@ -68,7 +68,17 @@ OUT_PTS = list(RB.ANCHOR_PTS) + list(RB.OUT_NUT_PTS)   # 外圈 8 颗法兰螺�
 # 配重孔: 候选 原 RS.W_A + 40/140/220/320, 去掉与起子孔相碰的 (中心距 < (ACC_D+5.8)/2 + 1)
 # 11-25 顶盖单独拆: 每片 3 颗 M3×8 超薄头 (Φ7×1.5) 从上往下, 螺母 (M3 法兰) 从环上凸块底面塞进六角窝, 法兰朝下贴凸块底
 LID_T, LID_Z0 = RS.LID_T, RS.LID_Z0              # 2 / 69.58 盖底 = 罩壁顶 = 唇顶 (盖外圆 R1)
-LS_R, LS_ANG = 77.0, {'a': [40.0, 90.0, 140.0], 'b': [220.0, 270.0, 320.0]}   # 11-28 用户「还是用之前的3个螺丝的方案」(11-27 曾每片 4 颗 137.5/168, 撤回)
+LS_R, _LS_ANG_OLD = 77.0, {'a': [40.0, 90.0, 140.0], 'b': [220.0, 270.0, 320.0]}   # 11-28 用户「还是用之前的3个螺丝的方案」(11-27 曾每片 4 颗 137.5/168, 撤回)
+# 12-03 用户 (圈图)「需要靠近屏幕锁这个罩子的盖子」+「替换 40°/140° 那两颗」+「3 颗螺丝锁盖子没问题」「天线没有厚度, 可以忽略」(天线顶在 Z61.5 以下):
+#   每片仍 3 颗: 中间 90°/270° 不动, 40°/140° (220°/320°) 挪到屏幕两端; 凸块截到本片盖子那侧 (离灯板 / 竖槽 / 盖内边 ≥ LS_END_CLR), 螺丝心再离截边 LS_END_IN
+LS_END = True                                     # False = 回 40/90/140
+LS_END_CLR, LS_END_IN = 0.3, 5.5                  # 截边离 (竖槽边 / 盖内边) / 螺丝心离截边 (Φ8 螺母沉孔边剩 1.5)
+_SLOT_Y0, _SLOT_Y1, _YIN_ADD = -9.19, 0.35, 0.2   # = 下面 SLOT_Y0 / SLOT_Y1 / LID_YIN_ADD (后面 assert 对上)
+LS_EDGE = {'a': round(max(_SLOT_Y1, RS.LID_YIN['a'] + _YIN_ADD) + LS_END_CLR, 3), 'b': round(min(_SLOT_Y0, RS.LID_YIN['b'] - _YIN_ADD) - LS_END_CLR, 3)}   # +0.65 / −9.988
+_ya, _yb = LS_EDGE['a'] + LS_END_IN, LS_EDGE['b'] - LS_END_IN                     # 螺丝心 y +6.15 / −15.488
+_aa, _ab = math.degrees(math.asin(_ya / LS_R)), math.degrees(math.asin(-_yb / LS_R))   # 4.58° / 11.60°
+LS_ANG = {'a': [round(_aa, 3), 90.0, round(180 - _aa, 3)], 'b': [round(180 + _ab, 3), 270.0, round(360 - _ab, 3)]} if LS_END else _LS_ANG_OLD
+LS_END_ANG = set(LS_ANG['a'][::2] + LS_ANG['b'][::2]) if LS_END else set()
 LS_ALL = LS_ANG['a'] + LS_ANG['b']
 LS_PTS = {a: pol(LS_R, a) for a in LS_ALL}
 LS_L = 8.0
@@ -101,6 +111,11 @@ def _wa_ok(a):
     return all(math.dist(p0, p) >= (ACC_D + W_CB_D_B) / 2 + 1.0 for p in MNT_PTS) and all(math.dist(p0, p) >= LS_PAD_HW + W_CB_D_B / 2 + 0.8 for p in LS_PTS.values())
 W_CAND = sorted(set(RS.W_A) | {40.0, 140.0, 220.0, 320.0})
 W_A = sorted(a for a in W_CAND if _wa_ok(a))
+# 12-03 用户「配重也改为 4*4 组结构, 现在只有 12 个位置, 是 4*3」: 每组补 1 孔 (40/140 盖螺丝挪走后空出 47.5/132.5/227.5/312.5), 不用 40/140/220/320 (离组太远, 不成组)
+W_4X4 = True
+if W_4X4:
+    W_A = [a for a in W_A if a not in (40.0, 140.0, 220.0, 320.0)]
+    assert len(W_A) == 16 and all(len([a for a in W_A if g <= a < g + 45]) == 4 for g in (45, 90, 225, 270)), W_A
 def acc_cut(x, y, z0, z1):
     """起子孔 Φ ACC_D, 只切到罩壁内面 (r ≤ R0)"""
     return common(cyl(x, y, ACC_D, z0, z1), cyl(0, 0, 2 * R0, z0 - 1, z1 + 1))
@@ -127,7 +142,7 @@ RING_SLOT_Y = (SLOT_Y0, -SLOT_Y0) if RING_SYM else (SLOT_Y0, SLOT_Y1)
 # 11-21 A 件罩耳 (板本地 y 26…35, 接壁 18.5°…25.3°) 正好压在原天线位 25.2° ± 6.6° ⇒ 天线挪到 竖缝 (≈0°) 与 A 件罩耳之间: 中心 ANT_ANG_NEW
 #   ⚠ 天线实体 / 原值在 led_support (LS.ANT_B_ANG = 25.2/205.2) —— 本脚本不改 led_support, 槽按新角度切, 校核用本地重建的天线 (ant_new); 需同步 LS.ANT_B_ANG
 ANT_ANG_NEW = LS.ANT_B_ANG[0]  # 11-24 A 直条 (锁 y±20.5, 耳 y16–25 接壁 11.3°–17.8°) 时天线回原位 25.2
-ANT_ANG = (ANT_ANG_NEW, ANT_ANG_NEW + 180.0)
+ANT_ANG = tuple(LS.ANT_B_ANG)                      # 12-03 起两根不再相隔 180 (16.85 / 163.15, 关于 y 轴对称)
 ANT_HA = math.degrees(LS.ANT_W / 2 / R0)         # 6.60° 半角 (弧长 18.9 @r82)
 ANT_Z0, ANT_Z1 = LS.ANT_B_ZC - LS.ANT_L / 2, LS.ANT_B_ZC + LS.ANT_L / 2   # 32.68–70.78 (顶离顶盖底 Z71.08 0.3)
 _EAR_A_IN = math.degrees(math.asin((RB.LOCK_A_LOC[0][1] - EAR_HW) / R0))     # A 件 +y 罩耳下边接壁角 18.5°
@@ -148,6 +163,7 @@ ant_new_a, ant_new_b = _ant_new(ANT_ANG[0]), _ant_new(ANT_ANG[1])
 BR_POCKET_ADD = 0.15
 # 11-21 罩 a ↔ 灯板 A MIP 顶 (x±81.6, Z71–73) 只 0.108: 顶盖内边 (RS.LID_YIN, 板厚按 1.468 算的) 两片各再退 0.2 ⇒ 0.308
 LID_YIN_ADD = 0.2
+assert (SLOT_Y0, SLOT_Y1, LID_YIN_ADD) == (_SLOT_Y0, _SLOT_Y1, _YIN_ADD)
 BR_POCKET = {k: (x0, yb + (BR_POCKET_ADD if k == 'a' else -BR_POCKET_ADD)) for k, (x0, yb) in RS.BR_POCKET.items()}   # +6.778 / −16.158
 # 11-27 用户「顶盖改一下，盖住这个pcb，就是两个半圆的感觉」: 桥板顶 Z70.5 原来穿出顶盖 (通槽) ⇒ 槽上留顶皮 (盖倒放打印, 顶皮是贴床头几层, 不用搭桥)
 LID_BR_ROOF = True
@@ -160,6 +176,12 @@ LID_SPIGOT = True
 SPG_T, SPG_H, SPG_CLR = 1.5, 6.0, 0.1   # 11-27 用户: 止口加长卡住罩子 2 → 6              # 止口径向厚 / 下伸高 / 离罩壁内面 (同 11-26 外裙间隙)
 SPG_M = 1.5                                         # 离配重唇端 / 天线槽边 留角 (度)
 SPG_MIN_L = 8.0                                     # 11-28 用户「这太离谱了」: 截到本片半平面后短于 8 mm 的碎段不要 (原 b 片 187.3–187.4° 剩 0.1° 薄片)
+def _ang_gap(a, b):                                  # 两角差 (度, 0–180)
+    return abs((a - b + 180) % 360 - 180)
+_PAD_HA_R0 = math.degrees(math.atan(LS_PAD_HW / R0))
+ANT_PAD_MARGIN = round(min(_ang_gap(t, p) - ANT_HA - _PAD_HA_R0 for t in ANT_ANG for p in LS_ALL), 2)   # 天线槽边 ↔ 盖螺丝凸块 (r82 处, 度)
+ANT_EAR_MARGIN = round(min(_ang_gap(t, m) for t in ANT_ANG for m in MNT_A) - ANT_HA - (MNT_A[0] - _EAR_A_IN), 2)   # 天线槽边 ↔ 罩耳 (按 A 件耳半角)
+assert ANT_PAD_MARGIN > 0.5 and ANT_EAR_MARGIN > 0.5, (ANT_PAD_MARGIN, ANT_EAR_MARGIN)
 def _arcs_minus(arcs, cuts):
     out = []
     for a0, a1 in arcs:
@@ -211,7 +233,10 @@ def ring_body_b():
                 b = cut(b, gbox(NUT_NOTCH_X0, y0 - 1, BOSS_Z0 - 1, R0 + 5, y1 + 1, NUT_NOTCH_Z1))   # 只切耳 (融罩壁之前), 罩壁不动
             s = fuse(s, xf(common(b, clip), rotz(a)) if a else common(b, clip))
     for a in LS_ALL:                  # 11-25 盖螺丝凸块 (唇下多 1.5, 往里到 LS_PAD_R0)
-        s = fuse(s, common(xf(gbox(LS_PAD_R0, -LS_PAD_HW, LS_PAD_Z0, R0 + 0.5, LS_PAD_HW, LID_Z0), rotz(a)), cyl(0, 0, 2 * (R0 + 0.5), LS_PAD_Z0 - 1, Z1)))
+        pad = common(xf(gbox(LS_PAD_R0, -LS_PAD_HW, LS_PAD_Z0, R0 + 0.5, LS_PAD_HW, LID_Z0), rotz(a)), cyl(0, 0, 2 * (R0 + 0.5), LS_PAD_Z0 - 1, Z1))
+        if a in LS_END_ANG:           # 12-03 屏幕两端: 截到本片那侧 (y ≥ +0.65 / ≤ −9.988)
+            pad = common(pad, gbox(-100, LS_EDGE['a'], LS_PAD_Z0 - 1, 100, 100, Z1) if a < 180 else gbox(-100, -100, LS_PAD_Z0 - 1, 100, LS_EDGE['b'], Z1))
+        s = fuse(s, pad)
     s = clean(s)
     for a in LS_ALL:
         x, y = LS_PTS[a]
