@@ -27,7 +27,7 @@ DY = (2 * L.GAP_HALF - IF['gap']) / 2            # 11-28 用户「顶部连接�
 P = dict(bar_t=5.0, bar_hx=83.0, bar_hy=4.5, rib_t=None, rib_h=3.0, rib_hx=81.5, hole=3.4, slot=0.3, nut_x=L.SO_X, nut_af=L.SO_AF, nut_l=L.SO_L,
          scr_l=20.0, head_d=7.0, head_h=1.5, cb_d=7.0, cb_h=2.0,                                # 长条 3 根 M3×20 超薄头; 中间沉孔 Φ7×2
          fx=21.0, pad_w=12.0, disc_d=12.0, fn_d=8.0, fn_h=3.7, fn_fl=7.6, fn_af=5.5,            # 蓝件锁点 ±21 / 圆端条宽 / 中央圆 / 法兰螺母沉孔
-         pl_t=6.0, web=2.0, post_fn_h=4.07, bore=5.2, boss_d=12.0, sleeve=15.0, hfn_d=9.0, sleeve_d=8.0,                   # 蓝件: 底板 / 隔板 / 螺柱螺母沉孔深 / 外套内径 / 外径 / 套长
+         pl_t=6.0, web=2.0, post_fn_h=4.07, bore=5.2, boss_d=12.0, sleeve=0.0, hfn_d=9.0, sleeve_d=8.0,                   # 蓝件: 底板 / 隔板 / 螺柱螺母沉孔深 / 外套内径 / 外径 / 套长
          post_d=5.0, post_l=None, post_m=6.0, over=0.5, brg=(5.0, 10.0, 3.0), top_scr=8.0,       # 螺柱 (长度由 Z 算) / 伸出轴承 / MR105ZZ / 顶螺丝 M3×8
          fix_l=16.0, comb_t=4.0, comb_hole=17.2, comb_ring=25.0, comb_beam_y=4.0, comb_teeth=[16.0, 26.0, 36.0, 46.0], tooth_w=6.0, tooth_y=15.0, slots_y=[6.5, 12.0],
          )
@@ -100,7 +100,7 @@ d = lambda a, b: R2(BRepExtrema_DistShapeShape(a, b).Value())
 print('间隙: 外套↔螺柱', d(hold, post), '绿件↔铜螺母', min(d(bar, s) for n, s in NS if 'top' in n), '梳齿↔蓝', d(comb_s, hold), '螺柱↔亚克力', d(post, B.acrylic), 'MR105↔亚克力', d(brg, B.acrylic), '顶螺丝↔顶盖', d(SCR[-1][1], B.top_cap), '中螺丝头↔蓝件螺母', d(SCR[1][1], FN[2][1]), '外套顶↔亚克力底', R2(g0 - zb))
 I = math.pi * (P['post_d'] ** 4) / 64; k = lambda a: 3 * 2e5 * I / a ** 3
 bm = (bz0 + bz1) / 2
-print(f'螺柱 10N 挠度: 套内不碰 {10 / k(bm - zs):.3f}, 从套口起 {10 / k(bm - zb):.3f}; 套内倾斜上限在轴承处 {(P["bore"] - P["post_d"]) / P["sleeve"] * (bm - zs):.2f}')
+print(f'螺柱 10N 挠度: 套内不碰 {10 / k(bm - zs):.3f}, 从套口起 {10 / k(bm - zb):.3f}; 套内倾斜上限在轴承处 {((P["bore"] - P["post_d"]) / P["sleeve"] * (bm - zs)) if P["sleeve"] > 0 else float("nan"):.2f} (套长 0 = 无外套, 靠螺母压紧)')
 def stl(s, f, flip, z):
     V, T = mesh(s, 0.02); V = V * np.array([1, -1, -1]) if flip else V.copy(); V[:, 2] -= V[:, 2].min()
     with open(OUT / '零件' / f, 'wb') as fh:
