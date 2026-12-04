@@ -2,13 +2,25 @@
 设计区: 接口只读主模型 (build_v1_2 / led_support_v1_2), 不改主模型。前一版 (Φ8 压轴 + 688) = top_joint_v1_2.py (TJ=base 出基线)。
 锁法: 绿件 ← 3 根 M3×20 (左/右头在板顶, 中间头沉进板顶) 各穿两颗铜螺母 (两屏交错); 蓝件 ← 2 根 M3 从上往下, 法兰螺母从绿件底沉孔塞 (法兰朝上);
       螺柱阳牙穿蓝件 2 厚隔板, 拧蓝件底沉孔里的法兰螺母, 外套 Φ5.2 扶正; 顶端 695ZZ 从堵头上口放入, 顶螺丝压螺柱端面。
-    cd v1.2/scripts && ../../.venv/bin/python top_stack_v1_2.py      # ~2 分钟
+    cd v1.2/scripts && ../../.venv/bin/python top_stack_v1_2.py      # 全跑 ~3.5 分钟
+    FAST=post_holder SET=sleeve=2 TAG=_套2mm ../../.venv/bin/python top_stack_v1_2.py   # 只出一件 ~10 s (见 v1.2/README_快速改件.md)
 """
-import io, contextlib, math, json, time, struct
+import io, contextlib, math, json, time, struct, os, sys
 import numpy as np
-with contextlib.redirect_stdout(io.StringIO()):
-    import build_v1_2 as B
-    import led_support_v1_2 as L
+# 12-04 快速模式 (用户「改东西太慢」): FAST=post_holder[,led_top_bar,led_comb,post,mr105] 只出这几件的 STEP+STL, ~10 s;
+#   SET="sleeve=2,web=2.5" 临时改 P 参数 (不改文件), TAG=_套2mm 输出文件名后缀 (另存一版不覆盖)。不做全套干涉/3MF/图。详见 v1.2/README_快速改件.md
+FAST = [k for k in os.environ.get('FAST', '').split(',') if k]
+import fast_geo_v1_2 as FG
+IF_CACHE = FG.V12 / '顶部连接' / '接口缓存.json'
+B_NAMES = ['GD_Z0', 'GD_Z1', 'GD_ID', 'GD_T', 'AC_BORE', 'AC_SHOULDER', 'MR_Z0', 'MR_Z1', 'AC_POST_TOP']
+L_NAMES = ['Z0', 'Z1', 'ECC', 'GAP_HALF', 'SO_X', 'SO_AF', 'SO_L', 'SO_WIN_Z', 'SO_WIN_MID_Z']
+if FAST:
+    _C = FG.load_cache(IF_CACHE); B, L = _C['B'], _C['L']
+else:
+    with contextlib.redirect_stdout(io.StringIO()):
+        import build_v1_2 as B
+        import led_support_v1_2 as L
+    FG.save_cache(IF_CACHE, {'B': (B, B_NAMES), 'L': (L, L_NAMES)})
 from mf3_v1_2 import mesh, write3mf
 from OCP.BRepAlgoAPI import BRepAlgoAPI_Common, BRepAlgoAPI_Fuse, BRepAlgoAPI_Cut
 from OCP.BRepExtrema import BRepExtrema_DistShapeShape
@@ -32,6 +44,9 @@ P = dict(bar_t=5.0, bar_hx=83.0, bar_hy=4.5, rib_t=None, rib_h=3.0, rib_hx=81.5,
          fix_l=16.0, comb_t=4.0, comb_hole=17.2, comb_ring=25.0, comb_beam_y=4.0, comb_teeth=[16.0, 26.0, 36.0, 46.0], tooth_w=6.0, tooth_y=15.0, slots_y=[6.5, 12.0],
          )
 P['rib_t'] = IF['gap']   # 长条底中肋 = 两屏间隙 (11-28 4.6 → 5)
+for _kv in [x for x in os.environ.get('SET', '').split(',') if x]:      # 12-04 临时改参数: SET="sleeve=2"
+    _k, _v = _kv.split('='); assert _k.strip() in P, f'P 里没有 {_k}'; P[_k.strip()] = float(_v); print('SET', _k.strip(), '=', P[_k.strip()])
+TAG = os.environ.get('TAG', '')
 # 11-27 亚克力方案: 删堵头/旋母/螺纹参数 (fl_*/body_d/seat_d/lip_d/th_*/nut_*), 旧版见 git b66ff23
 WIN = dict(top=(L.Z0 + 166 + 27.97375, L.Z0 + 166 + 37.97375), mid=L.SO_WIN_MID_Z, bot=L.SO_WIN_Z)
 # 11-26 用户「轴承位置太深了，我放不进去」: 695 顶面 = 堵头顶面 (原低 6.07) ⇒ 螺柱整体抬 6.07, 蓝件底螺母沉孔由 4 加深 (螺母仍贴隔板)
@@ -76,6 +91,29 @@ def comb():
 bar, hold, comb_s = led_top_bar(), post_holder(), comb()
 post = cut(fuse(cyl(0, 0, P['post_d'], zs, pt), cyl(0, 0, 3.0, zs - P['post_m'], zs + 0.01)), cyl(0, 0, 2.5, pt - 10, pt + 1))
 brg = cut(cyl(0, 0, P['brg'][1], bz0, bz1), cyl(0, 0, P['brg'][0], bz0 - 1, bz1 + 1))
+if FAST:                                         # 12-04 快速模式: 只出指定件, 不做全套校核
+    _PT = dict(led_top_bar=(bar, True), post_holder=(hold, False), led_comb=(comb_s, False), post=(post, None), mr105=(brg, None))
+    _bad = [k for k in FAST if k not in _PT]; assert not _bad, f'FAST 只认 {list(_PT)}, 收到 {_bad}'
+    from mf3_v1_2 import mesh
+    R2 = lambda v: round(v, 2)
+    print('Z: 绿顶', R2(zc), '蓝板顶', R2(zp), '螺柱肩', R2(zs), '外套顶', R2(zb), '螺柱顶', R2(pt), '螺柱长', P['post_l'])
+    loc = [('led_top_bar', bar), ('post_holder', hold), ('led_comb', comb_s), ('post', post), ('mr105', brg)]
+    for k in FAST:
+        s, flip = _PT[k]; FG.write_step(s, OUT / '零件' / f'{k}{TAG}.step')
+        if flip is not None:
+            V, T = mesh(s, 0.02); V = V * np.array([1, -1, -1]) if flip else V.copy(); V[:, 2] -= V[:, 2].min()
+            f = f'{k}{TAG}_print.stl'
+            with open(OUT / '零件' / f, 'wb') as fh:
+                fh.write(f.encode().ljust(80, b' ') + struct.pack('<I', len(T)))
+                for t in T:
+                    q = V[t]; n = np.cross(q[1] - q[0], q[2] - q[0]); n = n / (np.linalg.norm(n) + 1e-12); fh.write(struct.pack('<12fH', *n, *q.ravel(), 0))
+            print(f'  {k}: 体积 {R2(FG.vol(s))} mm³, 打印高 {R2(V[:, 2].max())} → 零件/{f}')
+        for m, t in loc:                         # 只查顶部连接这几件之间 (螺柱×螺母/螺纹为预期, 不查)
+            if m == k: continue
+            v = FG.vol(FG.common(s, t))
+            if v > 1e-2: print(f'  相交 {k} × {m}: {R2(v)} mm³')
+    print('FAST 完成。没做: 整机/灯板/亚克力干涉、3MF、2D 图、参数.json — 定稿后不带 FAST 全跑一次')
+    sys.exit(0)
 def scr(x, y, zh, l): return fuse(cyl(x, y, P['head_d'], zh, zh + P['head_h']), cyl(x, y, 3.0, zh - l, zh + 0.01))
 SCR = [(f'M3×{P["scr_l"]:g} 长条 x{x:+.2f}', scr(x, ecc, zc - (0 if x else P['cb_h']), P['scr_l'])) for x in SX] + [(f'M3×{P["fix_l"]:g} 蓝件 x{sx * P["fx"]:+g}', scr(sx * P['fx'], ecc, zt, P['fix_l'])) for sx in (1, -1)] + [(f'M3×{P["top_scr"]:g} 顶', scr(0, 0, pt, P['top_scr']))]
 FN = [(f'法兰螺母 绿件底 x{sx * P["fx"]:+g}', fnut(sx * P['fx'], ecc, z1 + P['fn_h'])) for sx in (1, -1)] + [('法兰螺母 蓝件底', fnut(0, 0, zc + P['post_fn_h']))]
