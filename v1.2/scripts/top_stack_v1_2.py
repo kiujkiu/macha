@@ -38,7 +38,7 @@ IF = dict(z_led=L.Z1, ecc=L.ECC, gap=2 * L.GAP_HALF, z_glass0=B.GD_Z0, z_glass1=
 DY = (2 * L.GAP_HALF - IF['gap']) / 2            # 11-28 用户「顶部连接按5走」: 间隙跟主模型 (5.0, 铜柱), DY = 0; 原本设计区 4.6
 P = dict(bar_t=5.0, bar_hx=83.0, bar_hy=4.5, rib_t=None, rib_h=3.0, rib_hx=81.5, hole=3.4, slot=0.3, nut_x=L.SO_X, nut_af=L.SO_AF, nut_l=L.SO_L,
          scr_l=20.0, head_d=7.0, head_h=1.5, cb_d=7.0, cb_h=2.0,                                # 长条 3 根 M3×20 超薄头; 中间沉孔 Φ7×2
-         fx=21.0, pad_w=12.0, disc_d=12.0, fn_d=8.0, fn_h=3.7, fn_fl=7.6, fn_af=5.5,            # 蓝件锁点 ±21 / 圆端条宽 / 中央圆 / 法兰螺母沉孔
+         fx=8.5, pad_w=12.0, disc_d=12.0, fn_d=8.0, fn_h=3.7, fn_fl=7.6, fn_af=5.5,            # 蓝件锁点 ±8.5 (12-05 用户「尽量小」: 21→8.5, 绿件中心沉头Φ7 与法兰螺母沉孔Φ8 Z 重叠 0.7 段壁厚 1.0 卡死) / 圆端条宽 / 中央圆 / 法兰螺母沉孔
          pl_t=6.0, web=2.0, post_fn_h=4.07, bore=5.2, boss_d=12.0, sleeve=0.0, hfn_d=9.0, sleeve_d=8.0,                   # 蓝件: 底板 / 隔板 / 螺柱螺母沉孔深 / 外套内径 / 外径 / 套长
          post_d=5.0, post_l=None, post_m=6.0, over=0.5, brg=(5.0, 10.0, 3.0), top_scr=8.0,       # 螺柱 (长度由 Z 算) / 伸出轴承 / MR105ZZ / 顶螺丝 M3×8
          cw_t=4.0, cw_h=7.0, cw_w=7.0, cw_spine=8.0, cw_x=[12.0, 28.5, 45.0], cw_y=25.0, cw_scr=80.0, cw_head_d=5.5, cw_head_h=3.0, cw_post=8.0,   # 12-05 配重臂 led_cw: 只往 +y 伸细臂; 用户「黑箭头是锁螺丝方向, 端头装螺母」⇒ 每臂一根横向 M3 (y 向, 头在脊梁 −y 面), 臂高 cw_h 中心横孔, 螺纹伸出臂端挂螺母
