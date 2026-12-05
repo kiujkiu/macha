@@ -24,7 +24,7 @@ FAST=post_holder,led_comb SET="sleeve=0,web=2.5" ../../.venv/bin/python top_stac
 ../../.venv/bin/python top_stack_v1_2.py
 ```
 
-- `FAST` 可选: `led_top_bar, post_holder, led_comb, post, mr105` (逗号分隔)
+- `FAST` 可选: `led_top_bar, post_holder, led_comb, led_cw, cw_riser, post, mr105` (逗号分隔; led_cw/cw_riser 还查紧固件头/杆/法兰螺母相交, 并打印横配重螺丝伸出/螺母数/玻璃间隙)
 - `SET` 改的是脚本里 `P` 字典的键 (sleeve / web / pl_t / bore / hfn_d / post_fn_h / sleeve_d / comb_t …); 键名打错会直接报错
 - `TAG` 加在文件名上: `零件/post_holder_套2mm.step` + `post_holder_套2mm_print.stl`; 不给就覆盖正式文件
 - 输出: 打印高度、体积、这几件之间有没有相交 (螺柱×螺母/螺纹本来就重叠, 不查)
