@@ -31,7 +31,7 @@
  },
  {
   "i": 6,
-  "name": "M3×12 配重件 riser x+57",
+  "name": "M3×12 配重件 riser x+20",
   "kind": "scr"
  },
  {
@@ -41,7 +41,7 @@
  },
  {
   "i": 8,
-  "name": "M3×12 配重件 riser x-57",
+  "name": "M3×12 配重件 riser x-20",
   "kind": "scr"
  },
  {
@@ -66,7 +66,7 @@
  },
  {
   "i": 13,
-  "name": "法兰螺母 绿件底 riser x+57",
+  "name": "法兰螺母 绿件底 riser x+20",
   "kind": "nut"
  },
  {
@@ -76,7 +76,7 @@
  },
  {
   "i": 15,
-  "name": "法兰螺母 绿件底 riser x-57",
+  "name": "法兰螺母 绿件底 riser x-20",
   "kind": "nut"
  },
  {
