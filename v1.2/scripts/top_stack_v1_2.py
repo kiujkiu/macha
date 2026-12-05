@@ -44,7 +44,8 @@ P = dict(bar_t=5.0, bar_hx=83.0, bar_hy=4.5, rib_t=None, rib_h=0.0, rib_hx=81.5,
          cw_t=4.0, cw_h=10.0, cw_w=7.0, cw_spine=8.0, cw_x=[27.0, 36.0, 45.0], cw_y=10.0, cw_scr=80.0, cw_head_d=5.5, cw_head_h=3.0, cw_post=8.0,   # 12-05 配重臂 led_cw: 只往 +y 伸细臂; 用户「黑箭头是锁螺丝方向, 端头装螺母」⇒ 每臂一根横向 M3 (y 向, 头在脊梁 −y 面), 臂高 cw_h 中心横孔, 螺纹伸出臂端挂螺母
          cw_scr2=30.0, cw_head2_d=8.0, cw_cb_d=8.0, cw_cb_h=3.0, cw_bw=10.0, cw_bl=6.0, cw_glass_r=88.5, cw_nut_t=2.4, cw_nut_af=5.5,   # 12-05 用户: 两种 M3 都要能用 (M3×80 头 Φ5.5 / M3×30 头 Φ8) ⇒ 臂根沉孔 Φ8 深 3 (脊梁背面 −y 起), 根部凸台 10×10 长 6 包沉孔 (壁 1); 臂高 7→10, 横孔中心 zp+5; 臂端 25→19 (M3×30 挂 2 颗螺母); 内臂 ±12→±18 避 fx=8.5 的 M3×16 头 (Φ7 占 5..12)
          cw_rs_x=[20.0, 67.0],   # 12-05 晚 用户「cw 两端锁螺丝」: 竖锁 57/67 → 内端 20 + 外端 67; 横孔 18/31.5/45 → 27/36/45
-         cw_rs_w=9.0, cw_rs_l=12.0, cw_merge=1, cw_skirt_x0=15.5, cw_split=1, cw_fuse=0,   # 12-05 晚 用户「cw 和 bar 长在一起可以吗, 各出一个版本」: cw_fuse=1 ⇒ 配重件并进绿件 (无竖锁螺丝/法兰螺母), 绿件正放打印 (中肋朝下, 两侧 2 悬空 2 mm); 出图用 TAG=_合体
+         cw_rs_w=9.0, cw_rs_l=12.0, cw_merge=1, cw_skirt_x0=15.5, cw_split=1, cw_fuse=0, cw_fz_hc=4.5, cw_fz_top=10.0, cw_fz_cb=3.0,   # 12-05 晚 用户 (合体版)「孔距下边缘 4.5, 整体低一点, 沉孔 Φ8 深 3」⇒ 横孔中心 z1+4.5, 块顶 z1+10 (原 11; Φ8 沉孔顶壁 1.5 底壁 0.5), 沉孔从 −y 面深 3
+          # 12-05 晚 用户「cw 和 bar 长在一起可以吗, 各出一个版本」: cw_fuse=1 ⇒ 配重件并进绿件 (无竖锁螺丝/法兰螺母), 绿件正放打印 (中肋朝下, 两侧 2 悬空 2 mm); 出图用 TAG=_合体
           # 12-05 晚 用户「配重件高度和 post_holder 一样, 左右两边独立锁到 bar 上; 宽度≈屏厚 4.6+两屏」⇒ cw_split=1: 左右两件 (同一件 ×2), 坐绿件顶 zc→zp, y 宽 = 绿件 9, 横孔中心 zc+3, 无沉孔 (6 高放不下 Φ8), 各 2 颗 M3×12 竖锁; 蓝件 ±fx 螺丝头落蓝件顶 → M3×12   # 12-05 合件: cw_merge=1 垫块并入配重件 (裙边从 |x|=15.5 起, 离蓝件端 1.0)
            # 12-05 用户「配重件用两个类似 post_holder 的件固定在 bar 上, 在两端」⇒ cw_riser ×2 (左右对称): 坐绿件顶 zc→zp, 每个 2 颗 M3×16 (间距 10 = 两 Φ8 螺母沉孔间留壁 2), 穿脊梁+riser+绿件拧绿件底法兰螺母
          fix_l=12.0, comb_t=4.0, comb_hole=17.2, comb_ring=25.0, comb_beam_y=4.0, comb_teeth=[16.0, 26.0, 36.0, 46.0], tooth_w=6.0, tooth_y=15.0, slots_y=[6.5, 12.0],
@@ -134,18 +135,24 @@ def cw_merged():                                 # 12-05 用户「这三个件�
     return clean(cut(s, *[cyl(sx * x, ecc, P['hole'], zc - 1, zp + P['cw_h'] + 1) for sx in (1, -1) for x in P['cw_rs_x']]))
 def cw_side(sx=1):                               # 12-05 晚 独立左右件: 条 x 从 cw_skirt_x0 到 cw_rs_x 外端 (圆端), y = 绿件宽, zc→zp; 横孔 (水滴, 平放打印) + 竖锁孔
     global CW_Y0
-    hy = P['bar_hy']; xe = max(P['cw_rs_x']); a, b = sorted((sx * P['cw_skirt_x0'], sx * xe)); zh = zc + P['pl_t'] / 2; CW_Y0 = ecc - hy
-    s = fuse(gbox(a, ecc - hy, zc, b, ecc + hy, zp), cyl(sx * xe, ecc, 2 * hy, zc, zp))
-    s = cut(s, *[cyl(sx * x, ecc, P['hole'], zc - 1, zp + 1) for x in P['cw_rs_x'] if not P['cw_fuse']], *[ytear(sx * x, zh, P['hole'], ecc - hy - 1, ecc + hy + 1) for x in P['cw_x']])
-    if P['cw_cb_h'] > 0: s = cut(s, *[ycyl(sx * x, zh, P['cw_cb_d'], ecc - hy - 1, ecc - hy + P['cw_cb_h']) for x in P['cw_x']])
+    hy = P['bar_hy']; xe = max(P['cw_rs_x']); a, b = sorted((sx * P['cw_skirt_x0'], sx * xe)); CW_Y0 = ecc - hy
+    top = z1 + P['cw_fz_top'] if P['cw_fuse'] else zp
+    s = fuse(gbox(a, ecc - hy, zc, b, ecc + hy, top), cyl(sx * xe, ecc, 2 * hy, zc, top))
+    if not P['cw_fuse']: s = cw_holes(cut(s, *[cyl(sx * x, ecc, P['hole'], zc - 1, zp + 1) for x in P['cw_rs_x']]), sx)
     return clean(s)
+def cw_holes(s, sx):                              # 横孔 (水滴) + −y 面沉孔; 合体版在并进绿件之后再切 (孔/沉孔伸进绿件本体)
+    hy = P['bar_hy']; zh = CW_ZH
+    s = cut(s, *[ytear(sx * x, zh, P['hole'], ecc - hy - 1, ecc + hy + 1) for x in P['cw_x']])
+    if P['cw_cb_h'] > 0: s = cut(s, *[ycyl(sx * x, zh, P['cw_cb_d'], ecc - hy - 1, ecc - hy + P['cw_cb_h']) for x in P['cw_x']])
+    return s
+CW_ZH = z1 + P['cw_fz_hc'] if P['cw_fuse'] else zc + P['pl_t'] / 2   # 横孔中心 Z
 if P['cw_split']:
-    P['cw_cb_h'] = 0.0   # 件高 6, Φ8 沉孔放不下: 螺丝头直接贴件 −y 面
+    P['cw_cb_h'] = P['cw_fz_cb'] if P['cw_fuse'] else 0.0   # 分体件高 6, Φ8 沉孔放不下: 螺丝头直接贴件 −y 面; 合体版 Φ8 深 3
     cw_s1 = cw_side(1); cw_s = BRepAlgoAPI_Fuse(cw_s1, cw_side(-1)).Shape(); P['cw_y'] = ecc + P['bar_hy']; P['cw_h'] = P['pl_t']; P['cw_t'] = 0.0; zt = zp   # 横螺丝伸出件 +y 面; 竖锁/蓝件螺丝头落 zp
 else: cw_s = cw_merged() if P['cw_merge'] else cw_arms(); cw_s1 = cw_s
-if P['cw_fuse']: bar = clean(fuse(bar, cw_s))   # 合体版: 绿件 = 绿件 + 左右配重件
+if P['cw_fuse']: bar = clean(cw_holes(cw_holes(fuse(bar, cw_s), 1), -1))   # 合体版: 绿件 = 绿件 + 左右配重件
 cw_rs1 = cw_riser(1); cw_rs = BRepAlgoAPI_Fuse(cw_rs1, cw_riser(-1)).Shape()   # 12-05 riser ×2 (cw_merge=0 时用)
-CW_SCR = [(sx * x, (zc + P['pl_t'] / 2) if P['cw_split'] else (zp + P['cw_h'] / 2)) for sx in (1, -1) for x in P['cw_x']]   # 配重螺丝 (x, z): 头支承面 y=CW_Y0+cw_cb_h, 杆沿 +y
+CW_SCR = [(sx * x, CW_ZH if P['cw_split'] else (zp + P['cw_h'] / 2)) for sx in (1, -1) for x in P['cw_x']]   # 配重螺丝 (x, z): 头支承面 y=CW_Y0+cw_cb_h, 杆沿 +y
 post = cut(fuse(cyl(0, 0, P['post_d'], zs, pt), cyl(0, 0, 3.0, zs - P['post_m'], zs + 0.01)), cyl(0, 0, 2.5, pt - 10, pt + 1))
 brg = cut(cyl(0, 0, P['brg'][1], bz0, bz1), cyl(0, 0, P['brg'][0], bz0 - 1, bz1 + 1))
 def scr(x, y, zh, l, hd=None): return fuse(cyl(x, y, hd or P['head_d'], zh, zh + P['head_h']), cyl(x, y, 3.0, zh - l, zh + 0.01))
