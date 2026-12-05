@@ -105,10 +105,11 @@ def comb():
 def ycyl(x, z, d, y0, y1):                       # y 向圆柱 (横孔 / 横螺丝)
     from OCP.BRepPrimAPI import BRepPrimAPI_MakeCylinder; from OCP.gp import gp_Ax2
     return BRepPrimAPI_MakeCylinder(gp_Ax2(gp_Pnt(x, y0, z), gp_Dir(0, 1, 0)), d / 2, y1 - y0).Shape()
-def ytear(x, z, d, y0, y1):                      # 水滴横孔 (尖朝上, 平放打印免支撑); 12-05 修: 原菱形内接于圆 (没起作用) → 菱形半对角 r√2 只取切点以上的尖
+def ytear(x, z, d, y0, y1, zmax=None):                      # 水滴横孔 (尖朝上, 平放打印免支撑); 12-05 修: 原菱形内接于圆 (没起作用) → 菱形半对角 r√2 只取切点以上的尖
     r = d / 2; from OCP.gp import gp_Ax1
     t = gp_Trsf(); t.SetRotation(gp_Ax1(gp_Pnt(0, 0, 0), gp_Dir(0, 1, 0)), math.radians(45)); dm = xf(gbox(-r, y0, -r, r, y1, r), t)
     cap = BRepAlgoAPI_Common(dm, gbox(-2 * r, y0 - 1, r / math.sqrt(2) - 0.01, 2 * r, y1 + 1, 2 * r)).Shape()
+    if zmax is not None: cap = BRepAlgoAPI_Common(cap, gbox(-2 * r, y0 - 1, -2 * r, 2 * r, y1 + 1, zmax - z)).Shape()   # 12-05 晚 尖削平 (平顶短桥)
     return fuse(ycyl(x, z, d, y0, y1), xf(cap, L.tr(x, 0, z)))
 CW_Y0 = None
 def cw_arms():                                   # 12-05 用户「稀疏结构, 从上往下看不完全遮挡」: 脊梁沿 x 坐蓝件顶 (同梳齿 Z, ±fx 两颗 M3×16 锁) + 两端 riser 上各 2 颗 M3×16, 臂只伸 +y
@@ -143,7 +144,7 @@ def cw_side(sx=1):                               # 12-05 晚 独立左右件: �
 def cw_holes(s, sx):                              # 横孔 (水滴) + −y 面沉孔; 合体版在并进绿件之后再切 (孔/沉孔伸进绿件本体)
     hy = P['bar_hy']; zh = CW_ZH
     s = cut(s, *[ytear(sx * x, zh, P['hole'], ecc - hy - 1, ecc + hy + 1) for x in P['cw_x']])
-    if P['cw_cb_h'] > 0: s = cut(s, *[ycyl(sx * x, zh, P['cw_cb_d'], ecc - hy - 1, ecc - hy + P['cw_cb_h']) for x in P['cw_x']])
+    if P['cw_cb_h'] > 0: s = cut(s, *[ytear(sx * x, zh, P['cw_cb_d'], ecc - hy - 1, ecc - hy + P['cw_cb_h'], z1 + P['cw_fz_top'] - 1.0) for x in P['cw_x']])   # 12-05 晚 用户「方便打印, 沉孔上边也…」⇒ 沉孔也水滴尖顶, 削平留顶壁 1
     return s
 CW_ZH = z1 + P['cw_fz_hc'] if P['cw_fuse'] else zc + P['pl_t'] / 2   # 横孔中心 Z
 if P['cw_split']:
