@@ -16,12 +16,12 @@
  },
  {
   "i": 3,
-  "name": "M3×16 蓝件 x+8.5",
+  "name": "M3×12 蓝件 x+8.5",
   "kind": "scr"
  },
  {
   "i": 4,
-  "name": "M3×16 蓝件 x-8.5",
+  "name": "M3×12 蓝件 x-8.5",
   "kind": "scr"
  },
  {
@@ -31,22 +31,22 @@
  },
  {
   "i": 6,
-  "name": "M3×16 配重件 riser x+57",
+  "name": "M3×12 配重件 riser x+57",
   "kind": "scr"
  },
  {
   "i": 7,
-  "name": "M3×16 配重件 riser x+67",
+  "name": "M3×12 配重件 riser x+67",
   "kind": "scr"
  },
  {
   "i": 8,
-  "name": "M3×16 配重件 riser x-57",
+  "name": "M3×12 配重件 riser x-57",
   "kind": "scr"
  },
  {
   "i": 9,
-  "name": "M3×16 配重件 riser x-67",
+  "name": "M3×12 配重件 riser x-67",
   "kind": "scr"
  },
  {
