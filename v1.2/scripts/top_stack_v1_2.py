@@ -44,7 +44,8 @@ P = dict(bar_t=5.0, bar_hx=83.0, bar_hy=4.5, rib_t=None, rib_h=0.0, rib_hx=81.5,
          cw_t=4.0, cw_h=10.0, cw_w=7.0, cw_spine=8.0, cw_x=[27.0, 36.0, 45.0], cw_y=10.0, cw_scr=80.0, cw_head_d=5.5, cw_head_h=3.0, cw_post=8.0,   # 12-05 配重臂 led_cw: 只往 +y 伸细臂; 用户「黑箭头是锁螺丝方向, 端头装螺母」⇒ 每臂一根横向 M3 (y 向, 头在脊梁 −y 面), 臂高 cw_h 中心横孔, 螺纹伸出臂端挂螺母
          cw_scr2=30.0, cw_head2_d=8.0, cw_cb_d=8.0, cw_cb_h=3.0, cw_bw=10.0, cw_bl=6.0, cw_glass_r=88.5, cw_nut_t=2.4, cw_nut_af=5.5,   # 12-05 用户: 两种 M3 都要能用 (M3×80 头 Φ5.5 / M3×30 头 Φ8) ⇒ 臂根沉孔 Φ8 深 3 (脊梁背面 −y 起), 根部凸台 10×10 长 6 包沉孔 (壁 1); 臂高 7→10, 横孔中心 zp+5; 臂端 25→19 (M3×30 挂 2 颗螺母); 内臂 ±12→±18 避 fx=8.5 的 M3×16 头 (Φ7 占 5..12)
          cw_rs_x=[20.0, 67.0],   # 12-05 晚 用户「cw 两端锁螺丝」: 竖锁 57/67 → 内端 20 + 外端 67; 横孔 18/31.5/45 → 27/36/45
-         cw_rs_w=9.0, cw_rs_l=12.0, cw_merge=1, cw_skirt_x0=15.5, cw_split=1, cw_fuse=0, cw_fz_hc=4.5, cw_fz_top=10.0, cw_fz_cb=3.0, cw_fz_x=[54.0, 63.0],   # 12-05 晚 用户「这两边是不是还能加 2 组」⇒ 合体版无竖锁, 外端加横孔 54/63 (间距 9 同前; 只能 M3×30)
+         cw_rs_w=9.0, cw_rs_l=12.0, cw_merge=1, cw_skirt_x0=15.5, cw_split=1, cw_fuse=0, cw_fz_hc=4.5, cw_fz_top=10.0, cw_fz_cb=3.0, cw_fz_x=[54.0, 63.0], cw_fz_cb2=3.8,   # 12-05 晚 用户「另一边也加, 深度 3.8, 别的一样」⇒ +y 面也 Φ8 水滴沉孔深 3.8 (中间剩 2.2)
+         # 12-05 晚 用户「这两边是不是还能加 2 组」⇒ 合体版无竖锁, 外端加横孔 54/63 (间距 9 同前; 只能 M3×30)
          # 12-05 晚 用户 (合体版)「孔距下边缘 4.5, 整体低一点, 沉孔 Φ8 深 3」⇒ 横孔中心 z1+4.5, 块顶 z1+10 (原 11; Φ8 沉孔顶壁 1.5 底壁 0.5), 沉孔从 −y 面深 3
           # 12-05 晚 用户「cw 和 bar 长在一起可以吗, 各出一个版本」: cw_fuse=1 ⇒ 配重件并进绿件 (无竖锁螺丝/法兰螺母), 绿件正放打印 (中肋朝下, 两侧 2 悬空 2 mm); 出图用 TAG=_合体
           # 12-05 晚 用户「配重件高度和 post_holder 一样, 左右两边独立锁到 bar 上; 宽度≈屏厚 4.6+两屏」⇒ cw_split=1: 左右两件 (同一件 ×2), 坐绿件顶 zc→zp, y 宽 = 绿件 9, 横孔中心 zc+3, 无沉孔 (6 高放不下 Φ8), 各 2 颗 M3×12 竖锁; 蓝件 ±fx 螺丝头落蓝件顶 → M3×12   # 12-05 合件: cw_merge=1 垫块并入配重件 (裙边从 |x|=15.5 起, 离蓝件端 1.0)
@@ -145,7 +146,8 @@ def cw_side(sx=1):                               # 12-05 晚 独立左右件: �
 def cw_holes(s, sx):                              # 横孔 (水滴) + −y 面沉孔; 合体版在并进绿件之后再切 (孔/沉孔伸进绿件本体)
     hy = P['bar_hy']; zh = CW_ZH
     s = cut(s, *[ytear(sx * x, zh, P['hole'], ecc - hy - 1, ecc + hy + 1) for x in P['cw_x']])
-    if P['cw_cb_h'] > 0: s = cut(s, *[ytear(sx * x, zh, P['cw_cb_d'], ecc - hy - 1, ecc - hy + P['cw_cb_h'], z1 + P['cw_fz_top'] - 1.0) for x in P['cw_x']])   # 12-05 晚 用户「方便打印, 沉孔上边也…」⇒ 沉孔也水滴尖顶, 削平留顶壁 1
+    if P['cw_cb_h'] > 0: s = cut(s, *[ytear(sx * x, zh, P['cw_cb_d'], ecc - hy - 1, ecc - hy + P['cw_cb_h'], z1 + P['cw_fz_top'] - 1.0) for x in P['cw_x']])
+    if P['cw_cb_h'] > 0 and P['cw_fz_cb2'] > 0: s = cut(s, *[ytear(sx * x, zh, P['cw_cb_d'], ecc + hy - P['cw_fz_cb2'], ecc + hy + 1, z1 + P['cw_fz_top'] - 1.0) for x in P['cw_x']])   # +y 面沉孔   # 12-05 晚 用户「方便打印, 沉孔上边也…」⇒ 沉孔也水滴尖顶, 削平留顶壁 1
     return s
 CW_ZH = z1 + P['cw_fz_hc'] if P['cw_fuse'] else zc + P['pl_t'] / 2   # 横孔中心 Z
 if P['cw_fuse']: P['cw_x'] = P['cw_x'] + P['cw_fz_x']
