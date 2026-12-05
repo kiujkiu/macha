@@ -23,11 +23,11 @@ for ax, (title, part) in zip(axs, (('现在: 配平梳齿 led_comb (两侧对称
         y0 = ecc - 4
         for x in (12, 28.5, 45):
             for sx in (1, -1):
-                X = sx * x; ax.add_patch(plt.Rectangle((X - 1.5, y0), 3, 50, color='#555', zorder=5)); ax.add_patch(plt.Rectangle((X - 2.75, y0 - 3), 5.5, 3, color='#333', zorder=5))
+                X = sx * x; ax.add_patch(plt.Rectangle((X - 1.5, y0), 3, 80, color='#555', zorder=5)); ax.add_patch(plt.Rectangle((X - 2.75, y0 - 3), 5.5, 3, color='#333', zorder=5))
                 for i in range(4): ax.add_patch(plt.Rectangle((X - 3.2, 25 + 2.4 * i), 6.4, 2.3, color='#C9A227', ec='k', lw=.4, zorder=6))
-        ax.text(50, 30, 'M3×50 横穿, 螺母装端头\n(示意 4 颗, 可挪/增减)', fontsize=9, color='#7a5c00')
+        ax.text(50, 30, 'M3×80 横穿, 螺母装端头\n(示意 4 颗, 可挪/增减)', fontsize=9, color='#7a5c00')
     ax.plot(0, 0, 'k+', ms=14); ax.axhline(ecc, color='r', lw=.6, ls=':'); ax.text(-86, ecc - 3, f'灯板中面 y={ecc}', color='r', fontsize=9)
     ax.annotate('', (-65, 40), (-65, 8), arrowprops=dict(arrowstyle='->', color='r', lw=2)); ax.text(-63, 34, '配重方向 +y (偏心反向)', color='r')
-    ax.set_xlim(-95, 95); ax.set_ylim(-35, 50); ax.set_aspect('equal'); ax.grid(alpha=.3); ax.set_title(title); ax.set_xlabel('x mm'); ax.set_ylabel('y mm')
-fig.text(0.5, 0.02, '臂 x=±12/±28.5/±45, 宽 7 高 7, 臂端 y=+25; 每臂一根 M3×50 沿 +y 横穿 (水滴孔, 头贴脊梁背面 y=-8.7), 螺纹伸出 16, 端头装螺母配重; 脊梁 8 宽 4 厚坐蓝件顶, ±21 两颗 M3×16 锁', fontsize=10, ha='center')
+    ax.set_xlim(-95, 95); ax.set_ylim(-35, 92); ax.set_aspect('equal'); ax.grid(alpha=.3); ax.set_title(title); ax.set_xlabel('x mm'); ax.set_ylabel('y mm')
+fig.text(0.5, 0.02, '臂 x=±12/±28.5/±45, 宽 7 高 7, 臂端 y=+25; 每臂一根 M3×80 (头 Φ5.5×3) 沿 +y 横穿 (水滴孔, 头贴脊梁背面 y=-8.7), 螺纹伸出 46, 端头装螺母配重; 脊梁 8 宽 4 厚坐蓝件顶, ±21 两颗 M3×16 锁', fontsize=10, ha='center')
 fig.tight_layout(); out = D / '配重臂方案_俯视对比_1205.png'; fig.savefig(out, dpi=110); print(out)

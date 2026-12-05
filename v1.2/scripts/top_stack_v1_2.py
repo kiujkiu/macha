@@ -41,7 +41,7 @@ P = dict(bar_t=5.0, bar_hx=83.0, bar_hy=4.5, rib_t=None, rib_h=3.0, rib_hx=81.5,
          fx=21.0, pad_w=12.0, disc_d=12.0, fn_d=8.0, fn_h=3.7, fn_fl=7.6, fn_af=5.5,            # 蓝件锁点 ±21 / 圆端条宽 / 中央圆 / 法兰螺母沉孔
          pl_t=6.0, web=2.0, post_fn_h=4.07, bore=5.2, boss_d=12.0, sleeve=0.0, hfn_d=9.0, sleeve_d=8.0,                   # 蓝件: 底板 / 隔板 / 螺柱螺母沉孔深 / 外套内径 / 外径 / 套长
          post_d=5.0, post_l=None, post_m=6.0, over=0.5, brg=(5.0, 10.0, 3.0), top_scr=8.0,       # 螺柱 (长度由 Z 算) / 伸出轴承 / MR105ZZ / 顶螺丝 M3×8
-         cw_t=4.0, cw_h=7.0, cw_w=7.0, cw_spine=8.0, cw_x=[12.0, 28.5, 45.0], cw_y=25.0, cw_scr=50.0, cw_post=8.0,   # 12-05 配重臂 led_cw: 只往 +y 伸细臂; 用户「黑箭头是锁螺丝方向, 端头装螺母」⇒ 每臂一根横向 M3 (y 向, 头在脊梁 −y 面), 臂高 cw_h 中心横孔, 螺纹伸出臂端挂螺母
+         cw_t=4.0, cw_h=7.0, cw_w=7.0, cw_spine=8.0, cw_x=[12.0, 28.5, 45.0], cw_y=25.0, cw_scr=80.0, cw_head_d=5.5, cw_head_h=3.0, cw_post=8.0,   # 12-05 配重臂 led_cw: 只往 +y 伸细臂; 用户「黑箭头是锁螺丝方向, 端头装螺母」⇒ 每臂一根横向 M3 (y 向, 头在脊梁 −y 面), 臂高 cw_h 中心横孔, 螺纹伸出臂端挂螺母
          fix_l=16.0, comb_t=4.0, comb_hole=17.2, comb_ring=25.0, comb_beam_y=4.0, comb_teeth=[16.0, 26.0, 36.0, 46.0], tooth_w=6.0, tooth_y=15.0, slots_y=[6.5, 12.0],
          )
 P['rib_t'] = IF['gap']   # 长条底中肋 = 两屏间隙 (11-28 4.6 → 5)
@@ -130,7 +130,7 @@ if FAST:                                         # 12-04 快速模式: 只出指
                     q = V[t]; n = np.cross(q[1] - q[0], q[2] - q[0]); n = n / (np.linalg.norm(n) + 1e-12); fh.write(struct.pack('<12fH', *n, *q.ravel(), 0))
             print(f'  {k}: 体积 {R2(FG.vol(s))} mm³, 打印高 {R2(V[:, 2].max())} → 零件/{f}')
         if k == 'led_cw':                        # 配重螺丝 + 端头螺母估算 (钢 7.85)
-            nl = P['cw_scr'] - (P['cw_y'] - CW_Y0); sg = (math.pi * 1.5 ** 2 * P['cw_scr'] + 71) * 7.85e-3; sy = CW_Y0 + P['cw_scr'] / 2; ng = 0.36
+            nl = P['cw_scr'] - (P['cw_y'] - CW_Y0); sg = (math.pi * 1.5 ** 2 * P["cw_scr"] + math.pi * (P["cw_head_d"] / 2) ** 2 * P["cw_head_h"]) * 7.85e-3; sy = CW_Y0 + P['cw_scr'] / 2; ng = 0.36
             nn = int(nl // 2.4); print(f'  配重: 每臂 M3×{P["cw_scr"]:g} 横螺丝 {R2(sg)} g @y{R2(sy)} = {R2(sg * sy)} g·mm; 伸出臂端 {R2(nl)} ⇒ 最多 {nn} 颗螺母 (0.36 g, 每颗 ≈ {R2(ng * (P["cw_y"] + 1.2))}~{R2(ng * (P["cw_y"] + nl))} g·mm)')
             print(f'        {len(CW_SCR)} 臂合计: 螺丝 {R2(len(CW_SCR) * sg * sy)} + 螺母满装 ≈ {R2(len(CW_SCR) * sum(ng * (P["cw_y"] + 1.2 + 2.4 * i) for i in range(nn)))} g·mm')
         _g, _c = FG.cog(s); print(f'  {k}: 质量 {R2(_g * 1.27e-3)} g (PETG 实心), 质心 ({R2(_c[0])}, {R2(_c[1])}, {R2(_c[2])}), Uy {R2(_g * 1.27e-3 * _c[1])} g·mm')
