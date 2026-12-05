@@ -36,7 +36,7 @@ cyl, gbox, cut, fuse, clean, xf, rotz, vol, revol = B.cyl, B.gbox, B.cut, B.fuse
 OUT = B.V12 / '顶部连接'; (OUT / '零件').mkdir(parents=True, exist_ok=True)
 IF = dict(z_led=L.Z1, ecc=L.ECC, gap=2 * L.GAP_HALF, z_glass0=B.GD_Z0, z_glass1=B.GD_Z1, hole_d=B.GD_ID, glass_t=B.GD_T, ac_bore=B.AC_BORE, ac_sh=B.AC_SHOULDER, mr0=B.MR_Z0, mr1=B.MR_Z1, post_top=B.AC_POST_TOP)   # 11-27 亚克力 (GT_ACR=1)
 DY = (2 * L.GAP_HALF - IF['gap']) / 2            # 11-28 用户「顶部连接按5走」: 间隙跟主模型 (5.0, 铜柱), DY = 0; 原本设计区 4.6
-P = dict(bar_t=5.0, bar_hx=83.0, bar_hy=4.5, rib_t=None, rib_h=3.0, rib_hx=81.5, hole=3.4, slot=0.3, nut_x=L.SO_X, nut_af=L.SO_AF, nut_l=L.SO_L,
+P = dict(bar_t=5.0, bar_hx=83.0, bar_hy=4.5, rib_t=None, rib_h=0.0, rib_hx=81.5, hole=3.4, slot=0.3, nut_x=L.SO_X, nut_af=L.SO_AF, nut_l=L.SO_L,
          scr_l=20.0, head_d=7.0, head_h=1.5, cb_d=7.0, cb_h=2.0,                                # 长条 3 根 M3×20 超薄头; 中间沉孔 Φ7×2
          fx=8.5, pad_w=12.0, disc_d=12.0, fn_d=8.0, fn_h=3.7, fn_fl=7.6, fn_af=5.5,            # 蓝件锁点 ±8.5 (12-05 用户「尽量小」: 21→8.5, 绿件中心沉头Φ7 与法兰螺母沉孔Φ8 Z 重叠 0.7 段壁厚 1.0 卡死) / 圆端条宽 / 中央圆 / 法兰螺母沉孔
          pl_t=6.0, web=2.0, post_fn_h=4.07, bore=5.2, boss_d=12.0, sleeve=0.0, hfn_d=9.0, sleeve_d=8.0,                   # 蓝件: 底板 / 隔板 / 螺柱螺母沉孔深 / 外套内径 / 外径 / 套长
@@ -49,7 +49,8 @@ P = dict(bar_t=5.0, bar_hx=83.0, bar_hy=4.5, rib_t=None, rib_h=3.0, rib_hx=81.5,
            # 12-05 用户「配重件用两个类似 post_holder 的件固定在 bar 上, 在两端」⇒ cw_riser ×2 (左右对称): 坐绿件顶 zc→zp, 每个 2 颗 M3×16 (间距 10 = 两 Φ8 螺母沉孔间留壁 2), 穿脊梁+riser+绿件拧绿件底法兰螺母
          fix_l=12.0, comb_t=4.0, comb_hole=17.2, comb_ring=25.0, comb_beam_y=4.0, comb_teeth=[16.0, 26.0, 36.0, 46.0], tooth_w=6.0, tooth_y=15.0, slots_y=[6.5, 12.0],
          )
-P['rib_t'] = IF['gap']   # 长条底中肋 = 两屏间隙 (11-28 4.6 → 5)
+P['rib_t'] = IF['gap']   # 12-05 晚 用户「这个凸台取消吧, 就是卡屏幕的那个」⇒ rib_h 3→0 (绿件底面平; 合体版可底面朝下平放打印)
+# 长条底中肋 = 两屏间隙 (11-28 4.6 → 5)
 for _kv in [x for x in os.environ.get('SET', '').split(',') if x]:      # 12-04 临时改参数: SET="sleeve=2"
     _k, _v = _kv.split('='); assert _k.strip() in P, f'P 里没有 {_k}'; P[_k.strip()] = float(_v); print('SET', _k.strip(), '=', P[_k.strip()])
 TAG = os.environ.get('TAG', '')
@@ -77,7 +78,7 @@ def fnut(x, y, z_top): return cut(fuse(cyl(x, y, P['fn_fl'], z_top - 1.0, z_top)
 def pad(a, b):                                   # 绿件加宽区 = 蓝件底板外形: 圆端条 (中面) + 中央圆 (转轴)
     w = P['pad_w']; return fuse(gbox(-P['fx'], ecc - w / 2, a, P['fx'], ecc + w / 2, b), cyl(-P['fx'], ecc, w, a, b), cyl(P['fx'], ecc, w, a, b), cyl(0, 0, P['disc_d'], a, b))
 def led_top_bar():
-    s = fuse(xf(gbox(-P['bar_hx'], -P['bar_hy'], z1, P['bar_hx'], P['bar_hy'], zc), L.tr(0, ecc, 0)), xf(gbox(-P['rib_hx'], -P['rib_t'] / 2, z1 - P['rib_h'], P['rib_hx'], P['rib_t'] / 2, z1 + 0.01), L.tr(0, ecc, 0)), pad(z1, zc))
+    s = fuse(xf(gbox(-P['bar_hx'], -P['bar_hy'], z1, P['bar_hx'], P['bar_hy'], zc), L.tr(0, ecc, 0)), *([xf(gbox(-P['rib_hx'], -P['rib_t'] / 2, z1 - P['rib_h'], P['rib_hx'], P['rib_t'] / 2, z1 + 0.01), L.tr(0, ecc, 0))] if P['rib_h'] > 0 else []), pad(z1, zc))
     for x in SX: s = cut(s, slot_x(x, ecc, P['hole'], P['slot'], z1 - 9, zc + 1) if x else cyl(x, ecc, P['hole'], z1 - 9, zc + 1))
     s = cut(s, cyl(0, ecc, P['cb_d'], zc - P['cb_h'], zc + 1))
     for sx in (1, -1): s = cut(s, cyl(sx * P['fx'], ecc, P['hole'], z1 - 9, zc + 1), cyl(sx * P['fx'], ecc, P['fn_d'], z1 - 9, z1 + P['fn_h']))
