@@ -20,6 +20,8 @@ from OCP.STEPControl import STEPControl_Writer, STEPControl_AsIs
 
 V12 = Path(__file__).resolve().parent.parent
 
+def cog(s):
+    g = GProp_GProps(); BRepGProp.VolumeProperties_s(s, g); c = g.CentreOfMass(); return g.Mass(), (c.X(), c.Y(), c.Z())
 def vol(s):
     g = GProp_GProps(); BRepGProp.VolumeProperties_s(s, g); return g.Mass()
 def cyl(x, y, d, z0, z1, ang=None, a0=0):

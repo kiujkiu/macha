@@ -41,6 +41,7 @@ P = dict(bar_t=5.0, bar_hx=83.0, bar_hy=4.5, rib_t=None, rib_h=3.0, rib_hx=81.5,
          fx=21.0, pad_w=12.0, disc_d=12.0, fn_d=8.0, fn_h=3.7, fn_fl=7.6, fn_af=5.5,            # 蓝件锁点 ±21 / 圆端条宽 / 中央圆 / 法兰螺母沉孔
          pl_t=6.0, web=2.0, post_fn_h=4.07, bore=5.2, boss_d=12.0, sleeve=0.0, hfn_d=9.0, sleeve_d=8.0,                   # 蓝件: 底板 / 隔板 / 螺柱螺母沉孔深 / 外套内径 / 外径 / 套长
          post_d=5.0, post_l=None, post_m=6.0, over=0.5, brg=(5.0, 10.0, 3.0), top_scr=8.0,       # 螺柱 (长度由 Z 算) / 伸出轴承 / MR105ZZ / 顶螺丝 M3×8
+         cw_t=4.0, cw_w=7.0, cw_spine=8.0, cw_x=[12.0, 27.0, 45.0], cw_y=25.0, cw_holes_y=[11.0, 18.0, 25.0], cw_post=8.0,   # 12-05 配重臂 led_cw (取代梳齿方案): 只往 +y (偏心反向) 伸细臂, 臂上 M3 孔挂配重螺丝
          fix_l=16.0, comb_t=4.0, comb_hole=17.2, comb_ring=25.0, comb_beam_y=4.0, comb_teeth=[16.0, 26.0, 36.0, 46.0], tooth_w=6.0, tooth_y=15.0, slots_y=[6.5, 12.0],
          )
 P['rib_t'] = IF['gap']   # 长条底中肋 = 两屏间隙 (11-28 4.6 → 5)
@@ -88,16 +89,26 @@ def comb():
     s = cut(fuse(cyl(0, 0, P['comb_ring'], zp, zt), xf(s, L.tr(0, ecc, 0))), cyl(0, 0, P['comb_hole'], zp - 1, zt + 1))
     for sx in (1, -1): s = cut(s, cyl(sx * P['fx'], ecc, P['hole'], zp - 1, zt + 1))
     return clean(cut(s, *[cyl(sx * t, ecc + sy * y, 3.4, zp - 1, zt + 1) for sx in (1, -1) for t in P['comb_teeth'] for y in P['slots_y'] for sy in (1, -1)]))
+def cw_arms():                                   # 12-05 用户「稀疏结构, 从上往下看不完全遮挡」: 脊梁沿 x 坐蓝件顶 (同梳齿 Z, ±21 两颗 M3×16 锁), 臂只伸 +y
+    t0, t1, w = zp, zp + P['cw_t'], P['cw_w']; xm = max(P['cw_x']) + w / 2; hs = P['cw_spine'] / 2
+    s = fuse(gbox(-xm + hs, ecc - hs, t0, xm - hs, ecc + hs, t1), cyl(-xm + hs, ecc, 2 * hs, t0, t1), cyl(xm - hs, ecc, 2 * hs, t0, t1), cyl(0, 0, P['disc_d'], t0, t1))
+    for sx in (1, -1):
+        for x in P['cw_x']:
+            s = fuse(s, gbox(sx * x - w / 2, ecc, t0, sx * x + w / 2, P['cw_y'], t1), cyl(sx * x, P['cw_y'], w, t0, t1))
+    s = cut(s, cyl(0, 0, P['cw_post'], t0 - 1, t1 + 1), *[cyl(sx * P['fx'], ecc, P['hole'], t0 - 1, t1 + 1) for sx in (1, -1)])
+    s = cut(s, *[cyl(sx * x, y, P['hole'], t0 - 1, t1 + 1) for sx in (1, -1) for x in P['cw_x'] for y in P['cw_holes_y']])
+    return clean(s)
 bar, hold, comb_s = led_top_bar(), post_holder(), comb()
+cw_s = cw_arms()
 post = cut(fuse(cyl(0, 0, P['post_d'], zs, pt), cyl(0, 0, 3.0, zs - P['post_m'], zs + 0.01)), cyl(0, 0, 2.5, pt - 10, pt + 1))
 brg = cut(cyl(0, 0, P['brg'][1], bz0, bz1), cyl(0, 0, P['brg'][0], bz0 - 1, bz1 + 1))
 if FAST:                                         # 12-04 快速模式: 只出指定件, 不做全套校核
-    _PT = dict(led_top_bar=(bar, True), post_holder=(hold, False), led_comb=(comb_s, False), post=(post, None), mr105=(brg, None))
+    _PT = dict(led_top_bar=(bar, True), post_holder=(hold, False), led_comb=(comb_s, False), led_cw=(cw_s, False), post=(post, None), mr105=(brg, None))
     _bad = [k for k in FAST if k not in _PT]; assert not _bad, f'FAST 只认 {list(_PT)}, 收到 {_bad}'
     from mf3_v1_2 import mesh
     R2 = lambda v: round(v, 2)
     print('Z: 绿顶', R2(zc), '蓝板顶', R2(zp), '螺柱肩', R2(zs), '外套顶', R2(zb), '螺柱顶', R2(pt), '螺柱长', P['post_l'])
-    loc = [('led_top_bar', bar), ('post_holder', hold), ('led_comb', comb_s), ('post', post), ('mr105', brg)]
+    loc = [('led_top_bar', bar), ('post_holder', hold), ('led_comb', comb_s), ('led_cw', cw_s), ('post', post), ('mr105', brg)]
     for k in FAST:
         s, flip = _PT[k]; FG.write_step(s, OUT / '零件' / f'{k}{TAG}.step')
         if flip is not None:
@@ -108,8 +119,9 @@ if FAST:                                         # 12-04 快速模式: 只出指
                 for t in T:
                     q = V[t]; n = np.cross(q[1] - q[0], q[2] - q[0]); n = n / (np.linalg.norm(n) + 1e-12); fh.write(struct.pack('<12fH', *n, *q.ravel(), 0))
             print(f'  {k}: 体积 {R2(FG.vol(s))} mm³, 打印高 {R2(V[:, 2].max())} → 零件/{f}')
+        _g, _c = FG.cog(s); print(f'  {k}: 质量 {R2(_g * 1.27e-3)} g (PETG 实心), 质心 ({R2(_c[0])}, {R2(_c[1])}, {R2(_c[2])}), Uy {R2(_g * 1.27e-3 * _c[1])} g·mm')
         for m, t in loc:                         # 只查顶部连接这几件之间 (螺柱×螺母/螺纹为预期, 不查)
-            if m == k: continue
+            if m == k or {k, m} == {'led_comb', 'led_cw'}: continue   # 梳齿/配重臂二选一
             v = FG.vol(FG.common(s, t))
             if v > 1e-2: print(f'  相交 {k} × {m}: {R2(v)} mm³')
     print('FAST 完成。没做: 整机/灯板/亚克力干涉、3MF、2D 图、参数.json — 定稿后不带 FAST 全跑一次')
