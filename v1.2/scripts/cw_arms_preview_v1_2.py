@@ -8,7 +8,7 @@ from matplotlib import font_manager
 from matplotlib.collections import PolyCollection
 from pathlib import Path
 f = '/mnt/c/Windows/Fonts/simhei.ttf'; font_manager.fontManager.addfont(f); plt.rcParams['font.family'] = font_manager.FontProperties(fname=f).get_name(); plt.rcParams['axes.unicode_minus'] = False
-TAG = os.environ.get('TAG', '_配重riser')
+TAG = os.environ.get('TAG', '')
 D = Path(__file__).resolve().parent.parent / '顶部连接'; Z = D / '零件'
 J = json.load(open(Z / f'led_cw{TAG}_参数.json', encoding='utf-8')); P = J['P']; ecc, z1, zc, zp, y0 = J['ecc'], J['z1'], J['zc'], J['zp'], J['CW_Y0']
 yb = y0 + P['cw_cb_h']; zh = zp + P['cw_h'] / 2; nt, af = P['cw_nut_t'], P['cw_nut_af']; ac = af / math.sqrt(3); RG = P['cw_glass_r']
