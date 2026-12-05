@@ -30,7 +30,7 @@ from OCP.BRepBuilderAPI import BRepBuilderAPI_MakeEdge, BRepBuilderAPI_MakeWire,
 from OCP.BRepLib import BRepLib
 from OCP.Geom import Geom_CylindricalSurface
 from OCP.Geom2d import Geom2d_Line
-from OCP.gp import gp_Pnt, gp_Dir, gp_Ax3, gp_Pnt2d, gp_Dir2d
+from OCP.gp import gp_Pnt, gp_Dir, gp_Ax3, gp_Pnt2d, gp_Dir2d, gp_Trsf
 from OCP.STEPControl import STEPControl_Writer, STEPControl_AsIs
 cyl, gbox, cut, fuse, clean, xf, rotz, vol, revol = B.cyl, B.gbox, B.cut, B.fuse, B.clean, B.xf, B.rotz, B.vol, B.revol
 OUT = B.V12 / '顶部连接'; (OUT / '零件').mkdir(parents=True, exist_ok=True)
@@ -41,7 +41,7 @@ P = dict(bar_t=5.0, bar_hx=83.0, bar_hy=4.5, rib_t=None, rib_h=3.0, rib_hx=81.5,
          fx=21.0, pad_w=12.0, disc_d=12.0, fn_d=8.0, fn_h=3.7, fn_fl=7.6, fn_af=5.5,            # 蓝件锁点 ±21 / 圆端条宽 / 中央圆 / 法兰螺母沉孔
          pl_t=6.0, web=2.0, post_fn_h=4.07, bore=5.2, boss_d=12.0, sleeve=0.0, hfn_d=9.0, sleeve_d=8.0,                   # 蓝件: 底板 / 隔板 / 螺柱螺母沉孔深 / 外套内径 / 外径 / 套长
          post_d=5.0, post_l=None, post_m=6.0, over=0.5, brg=(5.0, 10.0, 3.0), top_scr=8.0,       # 螺柱 (长度由 Z 算) / 伸出轴承 / MR105ZZ / 顶螺丝 M3×8
-         cw_t=4.0, cw_w=7.0, cw_spine=8.0, cw_x=[12.0, 27.0, 45.0], cw_y=25.0, cw_holes_y=[11.0, 18.0, 25.0], cw_post=8.0,   # 12-05 配重臂 led_cw (取代梳齿方案): 只往 +y (偏心反向) 伸细臂, 臂上 M3 孔挂配重螺丝
+         cw_t=4.0, cw_h=7.0, cw_w=7.0, cw_spine=8.0, cw_x=[12.0, 28.5, 45.0], cw_y=25.0, cw_scr=50.0, cw_post=8.0,   # 12-05 配重臂 led_cw: 只往 +y 伸细臂; 用户「黑箭头是锁螺丝方向, 端头装螺母」⇒ 每臂一根横向 M3 (y 向, 头在脊梁 −y 面), 臂高 cw_h 中心横孔, 螺纹伸出臂端挂螺母
          fix_l=16.0, comb_t=4.0, comb_hole=17.2, comb_ring=25.0, comb_beam_y=4.0, comb_teeth=[16.0, 26.0, 36.0, 46.0], tooth_w=6.0, tooth_y=15.0, slots_y=[6.5, 12.0],
          )
 P['rib_t'] = IF['gap']   # 长条底中肋 = 两屏间隙 (11-28 4.6 → 5)
@@ -89,17 +89,27 @@ def comb():
     s = cut(fuse(cyl(0, 0, P['comb_ring'], zp, zt), xf(s, L.tr(0, ecc, 0))), cyl(0, 0, P['comb_hole'], zp - 1, zt + 1))
     for sx in (1, -1): s = cut(s, cyl(sx * P['fx'], ecc, P['hole'], zp - 1, zt + 1))
     return clean(cut(s, *[cyl(sx * t, ecc + sy * y, 3.4, zp - 1, zt + 1) for sx in (1, -1) for t in P['comb_teeth'] for y in P['slots_y'] for sy in (1, -1)]))
+def ycyl(x, z, d, y0, y1):                       # y 向圆柱 (横孔 / 横螺丝)
+    from OCP.BRepPrimAPI import BRepPrimAPI_MakeCylinder; from OCP.gp import gp_Ax2
+    return BRepPrimAPI_MakeCylinder(gp_Ax2(gp_Pnt(x, y0, z), gp_Dir(0, 1, 0)), d / 2, y1 - y0).Shape()
+def ytear(x, z, d, y0, y1):                      # 水滴横孔 (尖朝上, 平放打印免支撑)
+    r = d / 2; k = r * math.sqrt(2); sq = xf(gbox(-r / math.sqrt(2), y0, -r / math.sqrt(2), r / math.sqrt(2), y1, r / math.sqrt(2)), L.tr(0, 0, 0))
+    from OCP.gp import gp_Ax1
+    t = gp_Trsf(); t.SetRotation(gp_Ax1(gp_Pnt(0, 0, 0), gp_Dir(0, 1, 0)), math.radians(45)); sq = xf(sq, t)
+    return fuse(ycyl(x, z, d, y0, y1), xf(sq, L.tr(x, 0, z)))
+CW_Y0 = None
 def cw_arms():                                   # 12-05 用户「稀疏结构, 从上往下看不完全遮挡」: 脊梁沿 x 坐蓝件顶 (同梳齿 Z, ±21 两颗 M3×16 锁), 臂只伸 +y
-    t0, t1, w = zp, zp + P['cw_t'], P['cw_w']; xm = max(P['cw_x']) + w / 2; hs = P['cw_spine'] / 2
+    global CW_Y0
+    t0, t1, th, w = zp, zp + P['cw_t'], zp + P['cw_h'], P['cw_w']; xm = max(P['cw_x']) + w / 2; hs = P['cw_spine'] / 2; CW_Y0 = ecc - hs
     s = fuse(gbox(-xm + hs, ecc - hs, t0, xm - hs, ecc + hs, t1), cyl(-xm + hs, ecc, 2 * hs, t0, t1), cyl(xm - hs, ecc, 2 * hs, t0, t1), cyl(0, 0, P['disc_d'], t0, t1))
     for sx in (1, -1):
-        for x in P['cw_x']:
-            s = fuse(s, gbox(sx * x - w / 2, ecc, t0, sx * x + w / 2, P['cw_y'], t1), cyl(sx * x, P['cw_y'], w, t0, t1))
-    s = cut(s, cyl(0, 0, P['cw_post'], t0 - 1, t1 + 1), *[cyl(sx * P['fx'], ecc, P['hole'], t0 - 1, t1 + 1) for sx in (1, -1)])
-    s = cut(s, *[cyl(sx * x, y, P['hole'], t0 - 1, t1 + 1) for sx in (1, -1) for x in P['cw_x'] for y in P['cw_holes_y']])
+        for x in P['cw_x']: s = fuse(s, gbox(sx * x - w / 2, CW_Y0, t0, sx * x + w / 2, P['cw_y'], th))   # 臂 = 方条 (高 cw_h), 从脊梁背面通到臂端
+    s = cut(s, cyl(0, 0, P['cw_post'], t0 - 1, th + 1), *[cyl(sx * P['fx'], ecc, P['hole'], t0 - 1, t1 + 1) for sx in (1, -1)])
+    s = cut(s, *[ytear(sx * x, t0 + P['cw_h'] / 2, P['hole'], CW_Y0 - 1, P['cw_y'] + 1) for sx in (1, -1) for x in P['cw_x']])
     return clean(s)
 bar, hold, comb_s = led_top_bar(), post_holder(), comb()
 cw_s = cw_arms()
+CW_SCR = [(sx * x, zp + P['cw_h'] / 2) for sx in (1, -1) for x in P['cw_x']]   # 配重螺丝 (x, z): 头贴 y=CW_Y0, 杆到 CW_Y0 + cw_scr
 post = cut(fuse(cyl(0, 0, P['post_d'], zs, pt), cyl(0, 0, 3.0, zs - P['post_m'], zs + 0.01)), cyl(0, 0, 2.5, pt - 10, pt + 1))
 brg = cut(cyl(0, 0, P['brg'][1], bz0, bz1), cyl(0, 0, P['brg'][0], bz0 - 1, bz1 + 1))
 if FAST:                                         # 12-04 快速模式: 只出指定件, 不做全套校核
@@ -119,6 +129,10 @@ if FAST:                                         # 12-04 快速模式: 只出指
                 for t in T:
                     q = V[t]; n = np.cross(q[1] - q[0], q[2] - q[0]); n = n / (np.linalg.norm(n) + 1e-12); fh.write(struct.pack('<12fH', *n, *q.ravel(), 0))
             print(f'  {k}: 体积 {R2(FG.vol(s))} mm³, 打印高 {R2(V[:, 2].max())} → 零件/{f}')
+        if k == 'led_cw':                        # 配重螺丝 + 端头螺母估算 (钢 7.85)
+            nl = P['cw_scr'] - (P['cw_y'] - CW_Y0); sg = (math.pi * 1.5 ** 2 * P['cw_scr'] + 71) * 7.85e-3; sy = CW_Y0 + P['cw_scr'] / 2; ng = 0.36
+            nn = int(nl // 2.4); print(f'  配重: 每臂 M3×{P["cw_scr"]:g} 横螺丝 {R2(sg)} g @y{R2(sy)} = {R2(sg * sy)} g·mm; 伸出臂端 {R2(nl)} ⇒ 最多 {nn} 颗螺母 (0.36 g, 每颗 ≈ {R2(ng * (P["cw_y"] + 1.2))}~{R2(ng * (P["cw_y"] + nl))} g·mm)')
+            print(f'        {len(CW_SCR)} 臂合计: 螺丝 {R2(len(CW_SCR) * sg * sy)} + 螺母满装 ≈ {R2(len(CW_SCR) * sum(ng * (P["cw_y"] + 1.2 + 2.4 * i) for i in range(nn)))} g·mm')
         _g, _c = FG.cog(s); print(f'  {k}: 质量 {R2(_g * 1.27e-3)} g (PETG 实心), 质心 ({R2(_c[0])}, {R2(_c[1])}, {R2(_c[2])}), Uy {R2(_g * 1.27e-3 * _c[1])} g·mm')
         for m, t in loc:                         # 只查顶部连接这几件之间 (螺柱×螺母/螺纹为预期, 不查)
             if m == k or {k, m} == {'led_comb', 'led_cw'}: continue   # 梳齿/配重臂二选一
