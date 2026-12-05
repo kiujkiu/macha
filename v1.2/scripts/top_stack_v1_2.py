@@ -43,7 +43,8 @@ P = dict(bar_t=5.0, bar_hx=83.0, bar_hy=4.5, rib_t=None, rib_h=3.0, rib_hx=81.5,
          post_d=5.0, post_l=None, post_m=6.0, over=0.5, brg=(5.0, 10.0, 3.0), top_scr=8.0,       # 螺柱 (长度由 Z 算) / 伸出轴承 / MR105ZZ / 顶螺丝 M3×8
          cw_t=4.0, cw_h=10.0, cw_w=7.0, cw_spine=8.0, cw_x=[18.0, 31.5, 45.0], cw_y=10.0, cw_scr=80.0, cw_head_d=5.5, cw_head_h=3.0, cw_post=8.0,   # 12-05 配重臂 led_cw: 只往 +y 伸细臂; 用户「黑箭头是锁螺丝方向, 端头装螺母」⇒ 每臂一根横向 M3 (y 向, 头在脊梁 −y 面), 臂高 cw_h 中心横孔, 螺纹伸出臂端挂螺母
          cw_scr2=30.0, cw_head2_d=8.0, cw_cb_d=8.0, cw_cb_h=3.0, cw_bw=10.0, cw_bl=6.0, cw_glass_r=88.5, cw_nut_t=2.4, cw_nut_af=5.5,   # 12-05 用户: 两种 M3 都要能用 (M3×80 头 Φ5.5 / M3×30 头 Φ8) ⇒ 臂根沉孔 Φ8 深 3 (脊梁背面 −y 起), 根部凸台 10×10 长 6 包沉孔 (壁 1); 臂高 7→10, 横孔中心 zp+5; 臂端 25→19 (M3×30 挂 2 颗螺母); 内臂 ±12→±18 避 fx=8.5 的 M3×16 头 (Φ7 占 5..12)
-         cw_rs_x=[57.0, 67.0], cw_rs_w=9.0, cw_rs_l=16.0,   # 12-05 用户「配重件用两个类似 post_holder 的件固定在 bar 上, 在两端」⇒ cw_riser ×2 (左右对称): 坐绿件顶 zc→zp, 每个 2 颗 M3×16 (间距 10 = 两 Φ8 螺母沉孔间留壁 2), 穿脊梁+riser+绿件拧绿件底法兰螺母
+         cw_rs_x=[57.0, 67.0], cw_rs_w=9.0, cw_rs_l=16.0, cw_merge=1, cw_skirt_x0=15.5,   # 12-05 合件: cw_merge=1 垫块并入配重件 (裙边从 |x|=15.5 起, 离蓝件端 1.0)
+           # 12-05 用户「配重件用两个类似 post_holder 的件固定在 bar 上, 在两端」⇒ cw_riser ×2 (左右对称): 坐绿件顶 zc→zp, 每个 2 颗 M3×16 (间距 10 = 两 Φ8 螺母沉孔间留壁 2), 穿脊梁+riser+绿件拧绿件底法兰螺母
          fix_l=16.0, comb_t=4.0, comb_hole=17.2, comb_ring=25.0, comb_beam_y=4.0, comb_teeth=[16.0, 26.0, 36.0, 46.0], tooth_w=6.0, tooth_y=15.0, slots_y=[6.5, 12.0],
          )
 P['rib_t'] = IF['gap']   # 长条底中肋 = 两屏间隙 (11-28 4.6 → 5)
@@ -119,7 +120,16 @@ def cw_arms():                                   # 12-05 用户「稀疏结构, 
     s = cut(s, *[ycyl(sx * x, zh, P['cw_cb_d'], CW_Y0 - 1, CW_Y0 + P['cw_cb_h']) for sx in (1, -1) for x in P['cw_x']])   # 螺丝头沉孔 Φ8 深 3 (头支承面 y = CW_Y0 + 3)
     return clean(s)
 bar, hold, comb_s = led_top_bar(), post_holder(), comb()
-cw_s = cw_arms(); cw_rs1 = cw_riser(1); cw_rs = BRepAlgoAPI_Fuse(cw_rs1, cw_riser(-1)).Shape()   # 12-05 riser ×2 (同一件)
+def cw_merged():                                 # 12-05 用户「这三个件能合并吗」→ 按推荐: 配重件 + 两端垫块合成一件 (绿件仍单独)
+    # 垫块改成脊梁下的整段裙边 (|x| ≥ cw_skirt_x0 到端头, 宽 = 脊梁, zc→zp): 底面基本平, 直接平放打印; 中间只在蓝件上方留 31 跨的桥
+    hs = P['cw_spine'] / 2; xe = max(P['cw_rs_x']); s = cw_arms()
+    for sx in (1, -1):
+        a, b = sorted((sx * P['cw_skirt_x0'], sx * xe))
+        s = fuse(s, gbox(a, ecc - hs, zc, b, ecc + hs, zp + 0.01), cyl(sx * xe, ecc, 2 * hs, zc, zp + 0.01))
+    for sx in (1, -1):                           # 臂下补实到绿件顶 (zc): 平放打印臂不悬空; 质量在 +y 侧, 帮配重
+        for x in P['cw_x']: s = fuse(s, gbox(sx * x - P['cw_w'] / 2, ecc + hs - 0.01, zc, sx * x + P['cw_w'] / 2, P['cw_y'], zp + 0.01))
+    return clean(cut(s, *[cyl(sx * x, ecc, P['hole'], zc - 1, zp + P['cw_h'] + 1) for sx in (1, -1) for x in P['cw_rs_x']]))
+cw_s = cw_merged() if P['cw_merge'] else cw_arms(); cw_rs1 = cw_riser(1); cw_rs = BRepAlgoAPI_Fuse(cw_rs1, cw_riser(-1)).Shape()   # 12-05 riser ×2 (cw_merge=0 时用)
 CW_SCR = [(sx * x, zp + P['cw_h'] / 2) for sx in (1, -1) for x in P['cw_x']]   # 配重螺丝 (x, z): 头支承面 y=CW_Y0+cw_cb_h, 杆沿 +y
 post = cut(fuse(cyl(0, 0, P['post_d'], zs, pt), cyl(0, 0, 3.0, zs - P['post_m'], zs + 0.01)), cyl(0, 0, 2.5, pt - 10, pt + 1))
 brg = cut(cyl(0, 0, P['brg'][1], bz0, bz1), cyl(0, 0, P['brg'][0], bz0 - 1, bz1 + 1))
@@ -134,7 +144,7 @@ if FAST:                                         # 12-04 快速模式: 只出指
     from mf3_v1_2 import mesh
     R2 = lambda v: round(v, 2)
     print('Z: 绿顶', R2(zc), '蓝板顶', R2(zp), '螺柱肩', R2(zs), '外套顶', R2(zb), '螺柱顶', R2(pt), '螺柱长', P['post_l'])
-    loc = [('led_top_bar', bar), ('post_holder', hold), ('led_comb', comb_s), ('led_cw', cw_s), ('cw_riser', cw_rs), ('post', post), ('mr105', brg)]
+    loc = [('led_top_bar', bar), ('post_holder', hold), ('led_comb', comb_s), ('led_cw', cw_s), *([] if P['cw_merge'] else [('cw_riser', cw_rs)]), ('post', post), ('mr105', brg)]
     _yb = CW_Y0 + P['cw_cb_h']; _cx = CW_SCR[:len(P['cw_x'])]   # 横螺丝只放 +x 一侧 (对称)
     FST = [(n, t) for n, t in SCR if '长条' in n or '蓝件' in n or 'riser' in n] + [(n, t) for n, t in FN if 'riser' in n or '绿件底' in n] + \
           [(f'横螺丝 M3×{P["cw_scr"]:g} 头Φ{P["cw_head_d"]:g} x{x:+g}', yscr(x, z, P['cw_head_d'], P['cw_head_h'], P['cw_scr'], _yb)) for x, z in _cx] + \
@@ -171,7 +181,7 @@ if FAST:                                         # 12-04 快速模式: 只出指
     sys.exit(0)
 NS = [(f'铜螺母 板{n[0]} {n[1]} {n[2]}', L.standoff(n[3], n[4], n[5])) for n in NUTS]
 PARTS = [('① 绿 屏幕顶长条 led_top_bar', 'led_top_bar', bar, '#6AA84F'), ('② 蓝 螺柱衔接件 post_holder', 'post_holder', hold, '#3D85C6'), (f'③ 紫 螺柱 M3 Φ5×{P["post_l"]:g} 阳6', 'post', post, '#8E5BA6'),
-         ('④ MR105ZZ', 'mr105', brg, '#555555'), ('⑥ 配重件 led_cw (12-05 取代梳齿)', 'led_cw', cw_s, '#A4C2F4'), ('⑦ 配重件垫高 cw_riser ×2', 'cw_riser', cw_rs, '#9FC5E8')]
+         ('④ MR105ZZ', 'mr105', brg, '#555555'), ('⑥ 配重件 led_cw (12-05 取代梳齿)', 'led_cw', cw_s, '#A4C2F4')] + ([] if P['cw_merge'] else [('⑦ 配重件垫高 cw_riser ×2', 'cw_riser', cw_rs, '#9FC5E8')])
 sh = lambda s, dy: xf(s, L.tr(0, dy, 0))
 REF = [('灯板 A', sh(L.led_a, -DY), '#145A32'), ('灯板 B', sh(L.led_b, DY), '#0E3B22'), ('亚克力 Ø200×8', B.acrylic, '#BFE3F2'), ('顶盖 top_cap', B.top_cap, '#F1C232'), ('外卡环 glass_top_ring', B.glass_top_ring, '#D9534F'), ('玻璃罩', B.tube, '#A9CCE3'), ('管内弧形件', L.comp(B.glass_top_lugs), '#E69138'), ('夹条 led_bar', L.bar_s, '#999999')]
 R2 = lambda v: round(v, 2)
@@ -204,7 +214,8 @@ for _f in (OUT / '零件' / '紧固件').glob('*.step'): _f.unlink()
 _FL = [(n, s_, 'scr') for n, s_ in SCR] + [(n, s_, 'nut') for n, s_ in FN]
 for i, (n, s_, _) in enumerate(_FL): w = STEPControl_Writer(); w.Transfer(s_, STEPControl_AsIs); w.Write(str(OUT / '零件' / '紧固件' / f'{i:02d}.step'))
 (OUT / '零件' / '紧固件' / '名单.json').write_text(json.dumps([dict(i=i, name=n, kind=k) for i, (n, _, k) in enumerate(_FL)], ensure_ascii=False, indent=1), encoding='utf-8')
-stl(bar, 'led_top_bar_print.stl', True, 0); stl(hold, 'post_holder_print.stl', False, 0); stl(cw_s, 'led_cw_print.stl', False, 0); stl(cw_rs1, 'cw_riser_print.stl', False, 0)   # 12-05 riser 平放即打印姿态 (导出 +x 那颗, 两颗同件)
+stl(bar, 'led_top_bar_print.stl', True, 0); stl(hold, 'post_holder_print.stl', False, 0); stl(cw_s, 'led_cw_print.stl', False, 0)
+if not P['cw_merge']: stl(cw_rs1, 'cw_riser_print.stl', False, 0)   # 12-05 riser 平放即打印姿态 (导出 +x 那颗, 两颗同件)
 write3mf(str(OUT / '顶部连接.3mf'), [(n, s, c, 0.03) for n, _, s, c in PARTS] + [(n, s, '#C0C0C0', 0.03) for n, s in SCR] + [(n, s, '#E69138', 0.03) for n, s in FN] + [(n, s, '#B8860B', 0.03) for n, s in NS] + [(n, s, c, 0.08) for n, s, c in REF[:5]])
 D = dict(zc=zc, zp=zp, zs=zs, zb=zb, pt=pt, bz0=bz0, bz1=bz1, ac0=g0, ac1=g1, zt=zt, led_t=1.6)
 (OUT / '参数.json').write_text(json.dumps(dict(IF=IF, P=P, D=D, NUTS=NUTS, WIN=WIN), ensure_ascii=False, indent=1), encoding='utf-8')

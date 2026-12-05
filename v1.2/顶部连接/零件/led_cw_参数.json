@@ -70,6 +70,8 @@
   ],
   "cw_rs_w": 9.0,
   "cw_rs_l": 16.0,
+  "cw_merge": 1,
+  "cw_skirt_x0": 15.5,
   "fix_l": 16.0,
   "comb_t": 4.0,
   "comb_hole": 17.2,
