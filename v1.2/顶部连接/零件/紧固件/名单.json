@@ -16,12 +16,12 @@
  },
  {
   "i": 3,
-  "name": "M3×16 蓝件 x+21",
+  "name": "M3×16 蓝件 x+8.5",
   "kind": "scr"
  },
  {
   "i": 4,
-  "name": "M3×16 蓝件 x-21",
+  "name": "M3×16 蓝件 x-8.5",
   "kind": "scr"
  },
  {
@@ -31,17 +31,57 @@
  },
  {
   "i": 6,
-  "name": "法兰螺母 绿件底 x+21",
-  "kind": "nut"
+  "name": "M3×16 配重件 riser x+57",
+  "kind": "scr"
  },
  {
   "i": 7,
-  "name": "法兰螺母 绿件底 x-21",
-  "kind": "nut"
+  "name": "M3×16 配重件 riser x+67",
+  "kind": "scr"
  },
  {
   "i": 8,
+  "name": "M3×16 配重件 riser x-57",
+  "kind": "scr"
+ },
+ {
+  "i": 9,
+  "name": "M3×16 配重件 riser x-67",
+  "kind": "scr"
+ },
+ {
+  "i": 10,
+  "name": "法兰螺母 绿件底 x+8.5",
+  "kind": "nut"
+ },
+ {
+  "i": 11,
+  "name": "法兰螺母 绿件底 x-8.5",
+  "kind": "nut"
+ },
+ {
+  "i": 12,
   "name": "法兰螺母 蓝件底",
+  "kind": "nut"
+ },
+ {
+  "i": 13,
+  "name": "法兰螺母 绿件底 riser x+57",
+  "kind": "nut"
+ },
+ {
+  "i": 14,
+  "name": "法兰螺母 绿件底 riser x+67",
+  "kind": "nut"
+ },
+ {
+  "i": 15,
+  "name": "法兰螺母 绿件底 riser x-57",
+  "kind": "nut"
+ },
+ {
+  "i": 16,
+  "name": "法兰螺母 绿件底 riser x-67",
   "kind": "nut"
  }
 ]

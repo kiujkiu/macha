@@ -171,7 +171,7 @@ if FAST:                                         # 12-04 快速模式: 只出指
     sys.exit(0)
 NS = [(f'铜螺母 板{n[0]} {n[1]} {n[2]}', L.standoff(n[3], n[4], n[5])) for n in NUTS]
 PARTS = [('① 绿 屏幕顶长条 led_top_bar', 'led_top_bar', bar, '#6AA84F'), ('② 蓝 螺柱衔接件 post_holder', 'post_holder', hold, '#3D85C6'), (f'③ 紫 螺柱 M3 Φ5×{P["post_l"]:g} 阳6', 'post', post, '#8E5BA6'),
-         ('④ MR105ZZ', 'mr105', brg, '#555555'), ('⑥ 配平梳齿 led_comb', 'led_comb', comb_s, '#76A5AF'), ('⑦ 配重件垫高 cw_riser ×2', 'cw_riser', cw_rs, '#9FC5E8')]
+         ('④ MR105ZZ', 'mr105', brg, '#555555'), ('⑥ 配重件 led_cw (12-05 取代梳齿)', 'led_cw', cw_s, '#A4C2F4'), ('⑦ 配重件垫高 cw_riser ×2', 'cw_riser', cw_rs, '#9FC5E8')]
 sh = lambda s, dy: xf(s, L.tr(0, dy, 0))
 REF = [('灯板 A', sh(L.led_a, -DY), '#145A32'), ('灯板 B', sh(L.led_b, DY), '#0E3B22'), ('亚克力 Ø200×8', B.acrylic, '#BFE3F2'), ('顶盖 top_cap', B.top_cap, '#F1C232'), ('外卡环 glass_top_ring', B.glass_top_ring, '#D9534F'), ('玻璃罩', B.tube, '#A9CCE3'), ('管内弧形件', L.comp(B.glass_top_lugs), '#E69138'), ('夹条 led_bar', L.bar_s, '#999999')]
 R2 = lambda v: round(v, 2)
@@ -187,7 +187,7 @@ for n, s in NS:
     v = L.common_v(s, L.bar_s)
     if v > 1e-2: print('  铜螺母×夹条', n, R2(v))
 d = lambda a, b: R2(BRepExtrema_DistShapeShape(a, b).Value())
-print('间隙: 外套↔螺柱', d(hold, post), '绿件↔铜螺母', min(d(bar, s) for n, s in NS if 'top' in n), '梳齿↔蓝', d(comb_s, hold), '螺柱↔亚克力', d(post, B.acrylic), 'MR105↔亚克力', d(brg, B.acrylic), '顶螺丝↔顶盖', d(SCR[-1][1], B.top_cap), '中螺丝头↔蓝件螺母', d(SCR[1][1], FN[2][1]), '外套顶↔亚克力底', R2(g0 - zb))
+print('间隙: 外套↔螺柱', d(hold, post), '绿件↔铜螺母', min(d(bar, s) for n, s in NS if 'top' in n), '配重件↔蓝', d(cw_s, hold), '螺柱↔亚克力', d(post, B.acrylic), 'MR105↔亚克力', d(brg, B.acrylic), '顶螺丝↔顶盖', d(next(s_ for n_, s_ in SCR if n_.endswith('顶')), B.top_cap), '中螺丝头↔蓝件螺母', d(SCR[1][1], FN[2][1]), '外套顶↔亚克力底', R2(g0 - zb))
 I = math.pi * (P['post_d'] ** 4) / 64; k = lambda a: 3 * 2e5 * I / a ** 3
 bm = (bz0 + bz1) / 2
 print(f'螺柱 10N 挠度: 套内不碰 {10 / k(bm - zs):.3f}, 从套口起 {10 / k(bm - zb):.3f}; 套内倾斜上限在轴承处 {((P["bore"] - P["post_d"]) / P["sleeve"] * (bm - zs)) if P["sleeve"] > 0 else float("nan"):.2f} (套长 0 = 无外套, 靠螺母压紧)')
@@ -204,7 +204,7 @@ for _f in (OUT / '零件' / '紧固件').glob('*.step'): _f.unlink()
 _FL = [(n, s_, 'scr') for n, s_ in SCR] + [(n, s_, 'nut') for n, s_ in FN]
 for i, (n, s_, _) in enumerate(_FL): w = STEPControl_Writer(); w.Transfer(s_, STEPControl_AsIs); w.Write(str(OUT / '零件' / '紧固件' / f'{i:02d}.step'))
 (OUT / '零件' / '紧固件' / '名单.json').write_text(json.dumps([dict(i=i, name=n, kind=k) for i, (n, _, k) in enumerate(_FL)], ensure_ascii=False, indent=1), encoding='utf-8')
-stl(bar, 'led_top_bar_print.stl', True, 0); stl(hold, 'post_holder_print.stl', False, 0); stl(comb_s, 'led_comb_print.stl', False, 0); stl(cw_rs1, 'cw_riser_print.stl', False, 0)   # 12-05 riser 平放即打印姿态 (导出 +x 那颗, 两颗同件)
+stl(bar, 'led_top_bar_print.stl', True, 0); stl(hold, 'post_holder_print.stl', False, 0); stl(cw_s, 'led_cw_print.stl', False, 0); stl(cw_rs1, 'cw_riser_print.stl', False, 0)   # 12-05 riser 平放即打印姿态 (导出 +x 那颗, 两颗同件)
 write3mf(str(OUT / '顶部连接.3mf'), [(n, s, c, 0.03) for n, _, s, c in PARTS] + [(n, s, '#C0C0C0', 0.03) for n, s in SCR] + [(n, s, '#E69138', 0.03) for n, s in FN] + [(n, s, '#B8860B', 0.03) for n, s in NS] + [(n, s, c, 0.08) for n, s, c in REF[:5]])
 D = dict(zc=zc, zp=zp, zs=zs, zb=zb, pt=pt, bz0=bz0, bz1=bz1, ac0=g0, ac1=g1, zt=zt, led_t=1.6)
 (OUT / '参数.json').write_text(json.dumps(dict(IF=IF, P=P, D=D, NUTS=NUTS, WIN=WIN), ensure_ascii=False, indent=1), encoding='utf-8')
